@@ -1,0 +1,61 @@
+<div class="workspace-bar">
+  <button type="button" class="btn excel-action" id="historyOpen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M2 6h12M2 10h12M6 6v8"/></svg> Excel history</button>
+  <span id="historySummary" aria-live="polite"></span>
+  <button type="button" class="btn" id="addProfile">+ Add profile</button>
+  <button type="button" class="btn" id="backup">Back up plans</button>
+  <button type="button" class="btn" id="restore">Restore plans</button>
+  <input id="backupFile" type="file" accept=".json" hidden>
+</div>
+<dialog id="history" aria-labelledby="historyHeading">
+  <header><div><small>LOCAL WORKBOOK</small><h2 id="historyHeading">Excel history</h2></div><button class="btn" id="historyClose">Close</button></header>
+  <div class="history-content">
+    <label>Business location<select id="location"></select></label>
+    <p class="hint">Open the latest copy for this location. History stays in memory until you close this page. Save additions to Excel before leaving.</p>
+    <div class="actions">
+      <button class="btn excel-action" id="chooseFile">Open .xlsx</button><input hidden id="excelFile" type="file" accept=".xlsx">
+      <span>or</span>
+      <select id="newLayout" aria-label="New workbook layout"><option value="keyword">Keyword · 10 columns</option><option value="compact">Compact · 9 columns</option></select>
+      <button class="btn" id="newBook">Create workbook</button>
+    </div>
+    <div id="historyNotice" role="alert" hidden></div>
+    <section id="preview" hidden>
+      <h3>Check the workbook</h3>
+      <div id="previewName"></div>
+      <label>History sheet<select id="sheetChoice"></select></label>
+      <div id="mapping"></div>
+      <details id="importDetails"><summary></summary><div id="issues"></div></details>
+      <div class="actions"><button class="btn btn-primary" id="useBook">Use for this location</button><button class="btn" id="cancelOpen">Cancel</button></div>
+    </section>
+    <section id="loaded" hidden>
+      <div id="fileInfo"></div>
+      <div id="totals"></div>
+      <div class="actions">
+        <button id="recordPost" class="btn btn-primary">Record published post</button>
+        <button id="saveBook" class="btn excel-action">Save Excel copy</button>
+        <button id="separate" class="btn" hidden>Download separate log only</button>
+        <button id="forget" class="btn">Unload</button>
+      </div>
+      <div id="saved" hidden><div id="savedName"></div><button id="ackSave" class="btn">I saved this copy</button></div>
+      <form id="postForm" hidden autocomplete="off">
+        <h3>Record a published post</h3>
+        <label>Start from a brief<select id="briefChoice"></select></label>
+        <div class="fields">
+          <label>Date published<input name="date" type="date" min="1900-01-01" required></label>
+          <label>Status<select name="status"><option>Implemented</option><option>Live</option></select></label>
+          <label class="wide">Title<input name="title" required maxlength="500"></label>
+          <label class="wide">Final caption<textarea name="caption" rows="5" maxlength="32767" required placeholder="Paste the exact published text, including paragraph breaks."></textarea></label>
+          <label>Targeted page<input name="target" type="url" placeholder="https://"></label>
+          <label id="keywordField">Keyword<input name="keyword"></label>
+          <label>Image filename or URL<input name="image"></label>
+          <label>Image link, if separate<input name="imageLink" type="url"></label>
+          <label>Latitude / longitude<input name="coordinates"></label>
+          <label>Public post link<input name="link" type="url" placeholder="https://"></label>
+        </div>
+        <label class="confirmed"><input type="checkbox" id="confirmed" required> I confirm this post was published for the selected location.</label>
+        <div class="actions"><button type="submit" class="btn btn-primary">Add to history</button><button type="button" class="btn" id="cancelRecord">Cancel</button></div>
+      </form>
+      <label>Search history<input type="search" id="historySearch" placeholder="Title, caption or keyword"></label>
+      <div id="historyList"></div>
+    </section>
+  </div>
+</dialog>

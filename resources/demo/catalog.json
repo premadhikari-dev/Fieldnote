@@ -1,0 +1,682 @@
+{
+"CLIENTS": {
+  "demo": {
+    "name": "Example Home Services",
+    "short": "Example",
+    "location": "Sample City",
+    "chipMeta": "Demo location",
+    "color": "#0369a1",
+    "soft": "#f0f9ff",
+    "ring": "rgba(3,105,161,.18)",
+    "tableName": "Example Home Services",
+    "badge": "Demo",
+    "phone": "",
+    "site": "example.org"
+  }
+},
+"INITIAL_PLAN_META": {
+  "id": "demo-plan",
+  "monthKey": "2026-12",
+  "label": "Example • Try a plan",
+  "shortLabel": "Example plan",
+  "startDate": "2026-12-28",
+  "endDate": "2027-01-21",
+  "season": "winter",
+  "source": "starter",
+  "createdAt": "2026-12-24T00:00:00.000Z"
+},
+"STARTER_POSTS": [
+  {
+    "key": "G0",
+    "variation": "Tips",
+    "intent": "Informational",
+    "recurrence": "Generic",
+    "title": "What to expect during a service visit",
+    "keyword": "what to expect during a service visit",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about what to expect during a service visit.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-0",
+    "date": "2026-12-28",
+    "day": "Mon",
+    "week": 1,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G0"
+  },
+  {
+    "key": "G1",
+    "variation": "Service Highlight",
+    "intent": "Commercial",
+    "recurrence": "Generic",
+    "title": "Preparing for a home inspection",
+    "keyword": "preparing for a home inspection",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about preparing for a home inspection.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-1",
+    "date": "2026-12-31",
+    "day": "Thu",
+    "week": 1,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G1"
+  },
+  {
+    "key": "G2",
+    "variation": "Generic",
+    "intent": "Local",
+    "recurrence": "Generic",
+    "title": "How to request a quote",
+    "keyword": "how to request a quote",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about how to request a quote.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-2",
+    "date": "2027-01-04",
+    "day": "Mon",
+    "week": 2,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G2"
+  },
+  {
+    "key": "G3",
+    "variation": "Tips",
+    "intent": "Informational",
+    "recurrence": "Generic",
+    "title": "Meet the team",
+    "keyword": "meet the team",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about meet the team.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-3",
+    "date": "2027-01-07",
+    "day": "Thu",
+    "week": 2,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G3"
+  },
+  {
+    "key": "G4",
+    "variation": "Service Highlight",
+    "intent": "Commercial",
+    "recurrence": "Generic",
+    "title": "Questions to ask before booking",
+    "keyword": "questions to ask before booking",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about questions to ask before booking.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-4",
+    "date": "2027-01-11",
+    "day": "Mon",
+    "week": 3,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G4"
+  },
+  {
+    "key": "G5",
+    "variation": "Generic",
+    "intent": "Local",
+    "recurrence": "Generic",
+    "title": "Planning routine maintenance",
+    "keyword": "planning routine maintenance",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about planning routine maintenance.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-5",
+    "date": "2027-01-14",
+    "day": "Thu",
+    "week": 3,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G5"
+  },
+  {
+    "key": "G6",
+    "variation": "Tips",
+    "intent": "Informational",
+    "recurrence": "Generic",
+    "title": "Choosing a service appointment",
+    "keyword": "choosing a service appointment",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about choosing a service appointment.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-6",
+    "date": "2027-01-18",
+    "day": "Mon",
+    "week": 4,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G6"
+  },
+  {
+    "key": "G7",
+    "variation": "Service Highlight",
+    "intent": "Commercial",
+    "recurrence": "Generic",
+    "title": "Understanding your estimate",
+    "keyword": "understanding your estimate",
+    "secondary": [
+      "home services",
+      "Sample City"
+    ],
+    "focus": "Answer one customer question about understanding your estimate.",
+    "trust": "Example only. Confirm details before use.",
+    "angle": "Describe a concrete step the customer can take and where to learn more.",
+    "visual": "Use an original team photo showing the service.",
+    "targetLabel": "Demo website",
+    "targetUrl": "https://example.org/",
+    "cta": "Learn more",
+    "ctaUrl": "https://example.org/",
+    "id": "demo-7",
+    "date": "2027-01-21",
+    "day": "Thu",
+    "week": 4,
+    "tag": "Demo",
+    "profileId": "demo",
+    "blueprintKey": "G7"
+  }
+],
+"LIBRARY": {
+  "demo": {
+    "generic": [
+      {
+        "key": "G0",
+        "variation": "Tips",
+        "intent": "Informational",
+        "recurrence": "Generic",
+        "title": "What to expect during a service visit",
+        "keyword": "what to expect during a service visit",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about what to expect during a service visit.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G1",
+        "variation": "Service Highlight",
+        "intent": "Commercial",
+        "recurrence": "Generic",
+        "title": "Preparing for a home inspection",
+        "keyword": "preparing for a home inspection",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about preparing for a home inspection.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G2",
+        "variation": "Generic",
+        "intent": "Local",
+        "recurrence": "Generic",
+        "title": "How to request a quote",
+        "keyword": "how to request a quote",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about how to request a quote.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G3",
+        "variation": "Tips",
+        "intent": "Informational",
+        "recurrence": "Generic",
+        "title": "Meet the team",
+        "keyword": "meet the team",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about meet the team.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G4",
+        "variation": "Service Highlight",
+        "intent": "Commercial",
+        "recurrence": "Generic",
+        "title": "Questions to ask before booking",
+        "keyword": "questions to ask before booking",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about questions to ask before booking.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G5",
+        "variation": "Generic",
+        "intent": "Local",
+        "recurrence": "Generic",
+        "title": "Planning routine maintenance",
+        "keyword": "planning routine maintenance",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about planning routine maintenance.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G6",
+        "variation": "Tips",
+        "intent": "Informational",
+        "recurrence": "Generic",
+        "title": "Choosing a service appointment",
+        "keyword": "choosing a service appointment",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about choosing a service appointment.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G7",
+        "variation": "Service Highlight",
+        "intent": "Commercial",
+        "recurrence": "Generic",
+        "title": "Understanding your estimate",
+        "keyword": "understanding your estimate",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about understanding your estimate.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      },
+      {
+        "key": "G8",
+        "variation": "Generic",
+        "intent": "Local",
+        "recurrence": "Generic",
+        "title": "Home comfort checklist",
+        "keyword": "home comfort checklist",
+        "secondary": [
+          "home services",
+          "Sample City"
+        ],
+        "focus": "Answer one customer question about home comfort checklist.",
+        "trust": "Example only. Confirm details before use.",
+        "angle": "Describe a concrete step the customer can take and where to learn more.",
+        "visual": "Use an original team photo showing the service.",
+        "targetLabel": "Demo website",
+        "targetUrl": "https://example.org/",
+        "cta": "Learn more",
+        "ctaUrl": "https://example.org/"
+      }
+    ],
+    "seasonal": {
+      "winter": [
+        {
+          "key": "winter0",
+          "variation": "Tips",
+          "intent": "Informational",
+          "recurrence": "Seasonal",
+          "title": "Home care in winter",
+          "keyword": "home care in winter",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about home care in winter.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "winter1",
+          "variation": "Service Highlight",
+          "intent": "Commercial",
+          "recurrence": "Seasonal",
+          "title": "Preparing for winter",
+          "keyword": "preparing for winter",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about preparing for winter.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "winter2",
+          "variation": "Generic",
+          "intent": "Local",
+          "recurrence": "Seasonal",
+          "title": "A maintenance plan for winter",
+          "keyword": "a maintenance plan for winter",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about a maintenance plan for winter.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        }
+      ],
+      "spring": [
+        {
+          "key": "spring0",
+          "variation": "Tips",
+          "intent": "Informational",
+          "recurrence": "Seasonal",
+          "title": "Home care in spring",
+          "keyword": "home care in spring",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about home care in spring.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "spring1",
+          "variation": "Service Highlight",
+          "intent": "Commercial",
+          "recurrence": "Seasonal",
+          "title": "Preparing for spring",
+          "keyword": "preparing for spring",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about preparing for spring.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "spring2",
+          "variation": "Generic",
+          "intent": "Local",
+          "recurrence": "Seasonal",
+          "title": "A maintenance plan for spring",
+          "keyword": "a maintenance plan for spring",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about a maintenance plan for spring.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        }
+      ],
+      "summer": [
+        {
+          "key": "summer0",
+          "variation": "Tips",
+          "intent": "Informational",
+          "recurrence": "Seasonal",
+          "title": "Home care in summer",
+          "keyword": "home care in summer",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about home care in summer.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "summer1",
+          "variation": "Service Highlight",
+          "intent": "Commercial",
+          "recurrence": "Seasonal",
+          "title": "Preparing for summer",
+          "keyword": "preparing for summer",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about preparing for summer.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "summer2",
+          "variation": "Generic",
+          "intent": "Local",
+          "recurrence": "Seasonal",
+          "title": "A maintenance plan for summer",
+          "keyword": "a maintenance plan for summer",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about a maintenance plan for summer.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        }
+      ],
+      "fall": [
+        {
+          "key": "fall0",
+          "variation": "Tips",
+          "intent": "Informational",
+          "recurrence": "Seasonal",
+          "title": "Home care in fall",
+          "keyword": "home care in fall",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about home care in fall.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "fall1",
+          "variation": "Service Highlight",
+          "intent": "Commercial",
+          "recurrence": "Seasonal",
+          "title": "Preparing for fall",
+          "keyword": "preparing for fall",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about preparing for fall.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        },
+        {
+          "key": "fall2",
+          "variation": "Generic",
+          "intent": "Local",
+          "recurrence": "Seasonal",
+          "title": "A maintenance plan for fall",
+          "keyword": "a maintenance plan for fall",
+          "secondary": [
+            "home services",
+            "Sample City"
+          ],
+          "focus": "Answer one customer question about a maintenance plan for fall.",
+          "trust": "Example only. Confirm details before use.",
+          "angle": "Describe a concrete step the customer can take and where to learn more.",
+          "visual": "Use an original team photo showing the service.",
+          "targetLabel": "Demo website",
+          "targetUrl": "https://example.org/",
+          "cta": "Learn more",
+          "ctaUrl": "https://example.org/"
+        }
+      ]
+    }
+  }
+}
+}

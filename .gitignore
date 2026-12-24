@@ -1,0 +1,23 @@
+node_modules/
+dist/
+private/
+*.xlsx
+*.csv
+*.env
+GMB-Post-Planner_Winter-2026-27.html
+test-results/
+*.log
+.env.*
+*.xls
+*.xlsm
+*.pem
+*.key
+*.pfx
+*.bak
+*backup*.json
+Planner backup*.json
+PHASE-1-PROMPT.md
+PROJECT-STRATEGY.md
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,33 @@
+{
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "fflate": "0.8.2",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "type": "module",
+  "name": "gbp-planner",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "tsc --noEmit",
+    "dev": "vite",
+    "test": "vitest run --configLoader native",
+    "browser": "node tests/browser/offline.mjs",
+    "owner": "node tools/build.mjs --owner",
+    "excel": "node tests/browser/excel.mjs",
+    "recovery": "node tests/browser/recovery.mjs",
+    "release": "npm run check && npm test && npm run build",
+    "format": "prettier --write \"src/**/*.{ts,js}\" \"tests/**/*.{ts,mjs}\" tools/build.mjs vite.config.ts",
+    "release:owner": "npm run release && npm run owner"
+  },
+  "description": "Offline Google Business Profile post planning and Excel history in a single HTML file.",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/premadhikari-dev/gbp-post-planner.git"
+  }
+}

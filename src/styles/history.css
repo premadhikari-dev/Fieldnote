@@ -1,0 +1,33 @@
+#workspace [hidden]{display:none!important}
+.workspace-bar,.actions,#history header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.workspace-bar{margin:12px 0 18px}
+#historySummary{flex:1 1 170px;font-size:13px;color:#435774;overflow-wrap:anywhere}
+.btn.excel-action{background:#e2f6ed;border:1px solid #addaca;color:#105940}
+.btn.excel-action:hover{background:#ccf0de}
+.history-match{display:block;color:#914509;font-size:12px;font-weight:650;margin-bottom:4px}
+#history{padding:0;border:0;box-shadow:0 20px 80px #00183745;margin:auto;max-height:91vh;width:min(750px,94vw);border-radius:16px;color:var(--ink);font:14px/1.55 var(--font-sans);overflow:auto;overflow-wrap:anywhere}
+#history::backdrop{background:#0b1f3375}
+body:has(#history[open]){overflow:hidden}
+#history header{position:sticky;top:0;z-index:1;background:var(--navy);color:white;padding:15px 24px;justify-content:space-between}
+#history h2,#history h3{margin:0}
+#history small{color:#a5d9fd;font-weight:600;letter-spacing:1.6px;font-size:10px}
+.history-content{padding:18px 24px 24px}
+#history label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px;margin:8px 0}
+#history label.confirmed{flex-direction:row;align-items:center;gap:8px}
+#history input:not([type=checkbox]),#history select,#history textarea{font:14px/1.4 var(--font-sans);height:auto;background:white;border:1px solid #b9c8d9;border-radius:8px;color:var(--navy);padding:9px 11px;appearance:auto;min-width:0;width:100%}
+#history .actions select{width:auto;max-width:100%}
+#history .actions{margin:14px 0}
+#history .hint,#mapping,#historyList summary{font-size:13px;color:#475a71}
+#historyNotice,#saved,#preview,#postForm{background:#f0f6fd;border:1px solid #c9deee;border-radius:12px;padding:14px;margin:14px 0}
+#historyNotice{color:#803c00;background:#fff7e5;border-color:#efd3a0}
+#fileInfo{font-weight:700;color:var(--navy);border-top:1px solid #dae4ef;padding-top:14px}
+#totals{margin-top:4px;color:#176949;font-weight:600}
+#history details{padding:10px 0;border-bottom:1px solid #e5e9f0}
+#history summary{font-weight:600;cursor:pointer}
+#history details p,#issues,#mapping{white-space:pre-line}
+#history details p{white-space:pre-wrap}
+#issues{max-height:150px;overflow:auto;font-size:13px}
+#history .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#history .wide{grid-column:1/-1}
+#history button:focus-visible,#history summary:focus-visible{outline:3px solid #60a5fa}
+@media(max-width:620px){#history .fields{display:block}.history-content{padding:12px}.workspace-bar{gap:6px}#historySummary{flex-basis:100%;order:5}}
