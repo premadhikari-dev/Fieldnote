@@ -11,6 +11,8 @@ export function renderDetails({
   fmtUsedAt,
   destLabel,
   $,
+  draft,
+  photo,
 }) {
   const r = modalId ? planPostById(modalId) : null
   const content = $('#modalContent')
@@ -52,6 +54,71 @@ export function renderDetails({
       esc(r.carriedFromDate ? fmtMonthDay(r.carriedFromDate) : 'an earlier date') +
       '. It was not marked Used and is a generic post, so it is being suggested again.</span></div>'
     : ''
+  const draftState = draft
+    ? draft.status === 'approved'
+      ? {
+          label: 'Caption approved',
+          text: 'The approved caption is locked and ready to copy into Google Business Profile.',
+        }
+      : {
+          label: 'Caption draft started',
+          text: 'Finish and approve the caption draft before copying it into Google Business Profile.',
+        }
+    : { label: 'No caption yet', text: 'Write a caption from the approved facts for this profile.' }
+  const captionBar =
+    '<div class="modal-caption-bar' +
+    (draft ? (draft.status === 'approved' ? ' is-approved' : ' is-draft') : '') +
+    '">' +
+    '<div class="modal-caption-copy"><strong>' +
+    esc(draftState.label) +
+    '</strong><span>' +
+    esc(draftState.text) +
+    '</span></div>' +
+    '<button type="button" class="btn btn-sm' +
+    (draft ? '' : ' btn-primary') +
+    '" data-caption-open="' +
+    esc(r.id) +
+    '">' +
+    esc(draft ? 'Open caption' : 'Write caption') +
+    ' &rarr;</button>' +
+    '</div>'
+  const captionStep = draft
+    ? draft.status === 'approved'
+      ? 'Copy the approved caption, paste it into the GMB update, and use the button above.'
+      : 'Open the caption draft, finish the wording, and approve it before copying it into the GMB update.'
+    : 'Write the GMB update from the approved facts, or open the caption editor to draft it.'
+  const photoState = photo
+    ? {
+        label: photo.hasPhoto ? photo.label : photo.missing ? photo.label : 'No photo yet',
+        text: photo.text,
+        cls: photo.approved ? ' is-approved' : photo.hasPhoto ? ' is-draft' : '',
+        action: photo.actionLabel,
+        change: photo.hasPhoto,
+      }
+    : {
+        label: 'No photo yet',
+        text: 'Add an approved local photo or build a shot list from the visual idea.',
+        cls: '',
+        action: 'Add photo',
+        change: false,
+      }
+  const photoBar =
+    '<div class="modal-caption-bar modal-photo-bar' +
+    photoState.cls +
+    '">' +
+    '<div class="modal-caption-copy"><strong>' +
+    esc(photoState.label) +
+    '</strong><span>' +
+    esc(photoState.text) +
+    '</span></div>' +
+    '<button type="button" class="btn btn-sm" data-photo-open="' +
+    esc(r.id) +
+    '"' +
+    (photoState.change ? ' data-photo-mode="change"' : '') +
+    '>' +
+    esc(photoState.action) +
+    ' &rarr;</button>' +
+    '</div>'
 
   content.innerHTML =
     '' +
@@ -88,6 +155,8 @@ export function renderDetails({
     '</span>' +
     '</div>' +
     carriedNote +
+    captionBar +
+    photoBar +
     '<div class="modal-grid" style="margin-top:14px">' +
     '<div class="modal-card">' +
     '<h5>Focus keyword</h5>' +
@@ -176,7 +245,9 @@ export function renderDetails({
     '<h4>How to publish</h4>' +
     '<ol class="modal-steps">' +
     '<li>Open the target page and confirm the offer, price, or service details are current.</li>' +
-    '<li>Write the GMB update using the focus, local trust signal, secondary keywords, and angle above.</li>' +
+    '<li>' +
+    esc(captionStep) +
+    '</li>' +
     '<li>' +
     step3 +
     '</li>' +

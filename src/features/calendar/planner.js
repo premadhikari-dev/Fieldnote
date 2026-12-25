@@ -1,5 +1,7 @@
 import { profileSetup } from '../profiles/setup'
 import { renderDetails } from '../post-details/drawer'
+import { createCaptions } from '../captions/controller'
+import { createPhotos } from '../photos/controller'
 import catalog from '@catalog'
 import { createPlanner } from '../../core/planner/engine'
 import {
@@ -22,6 +24,7 @@ import {
 } from '../../adapters/browser/plans'
 import { buildSiteLibrary } from '../profiles/library'
 import { exportCsv as downloadCsv } from '../../adapters/csv/export'
+import { download } from '../../adapters/browser/download'
 const { CLIENTS, LIBRARY } = catalog
 const engine = createPlanner(LIBRARY, getProfile, buildSiteLibrary)
 const {
@@ -36,7 +39,8 @@ const {
 } = engine
 const renewCurrentPlan = () => engine.renewCurrentPlan(currentPlan())
 const exportCsv = () => downloadCsv({ currentPlan, filteredPosts, getProfile, toast })
-export const hooks = { match: () => '', refresh: () => {}, record: () => {} }
+let photos = null
+export const hooks = { match: () => '', refresh: () => {}, record: () => {}, sessions: () => [] }
 const CTA_META = {
   'Call now': { cls: 'call', icon: 'phone' },
   Book: { cls: 'book', icon: 'calendar' },
@@ -249,6 +253,7 @@ let lastFocus = null
 let genState = null
 let genLastFocus = null
 let toastTimer = null
+let activeView = 'start'
 
 function hasActiveFilters() {
   return (
@@ -354,13 +359,15 @@ function renderHero() {
   const num = $('#ringNum')
   if (num) num.textContent = String(used)
   const den = $('#ringDen')
-  if (den) den.textContent = 'of ' + total + ' used'
+  if (den) den.textContent = '/ ' + total
   const a11y = $('#ringA11y')
   if (a11y) a11y.textContent = used + ' of ' + total + ' posts used'
+  const usedText = $('#heroUsedText')
+  if (usedText) usedText.textContent = used + ' of ' + total + ' used'
   const rem = $('#heroRemaining')
   if (rem) rem.textContent = remaining === 0 ? 'All posts published' : remaining + ' left to publish'
   const auto = $('#autosaveText')
-  if (auto && !storageOk) auto.textContent = 'Export CSV to keep records'
+  if (auto) auto.textContent = storageOk ? 'Saved in this browser' : 'Export CSV to keep records'
   const range = $('#heroDateRange')
   if (range) range.textContent = fmtHeroDate(plan.startDate) + ' to ' + fmtHeroDate(plan.endDate)
   const postCount = $('#heroPostCount')
@@ -376,6 +383,156 @@ function renderHero() {
     const seasonal = total - generic
     mix.textContent = generic + ' generic · ' + seasonal + ' seasonal'
   }
+  const navCount = $('#navSheetCount')
+  if (navCount) navCount.textContent = used + '/' + total
+  const startCount = $('#startSheetCount')
+  if (startCount) startCount.textContent = total + ' post' + (total === 1 ? '' : 's')
+}
+
+function usedCountForPlan(plan) {
+  return plan.posts.reduce(function (acc, p) {
+    return acc + (plan.used && plan.used[p.id] ? 1 : 0)
+  }, 0)
+}
+
+function planSourceInfo(plan, profileCount) {
+  if (plan.source === 'starter') {
+    return profileCount > 1
+      ? { label: 'Starter plan', cls: 'source-starter', title: 'Starter posting sheet' }
+      : { label: 'Example plan', cls: 'source-starter', title: 'Example posting sheet' }
+  }
+  if (plan.source === 'manual')
+    return { label: 'Manual profile', cls: 'source-manual', title: plan.siteLabel || plan.label }
+  if (plan.source === 'site')
+    return { label: 'Website plan', cls: 'source-site', title: plan.siteLabel || plan.label }
+  return {
+    label: 'Monthly plan',
+    cls: 'source-monthly',
+    title: plan.siteLabel || plan.label,
+  }
+}
+
+function sortedSavedPlans() {
+  const plans = Object.keys(store.plans).map(function (id) {
+    return store.plans[id]
+  })
+  plans.sort(function (a, b) {
+    const aStarter = a.source === 'starter' ? 1 : 0
+    const bStarter = b.source === 'starter' ? 1 : 0
+    if (aStarter !== bStarter) return aStarter - bStarter
+    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1
+    if (a.startDate !== b.startDate) return a.startDate < b.startDate ? 1 : -1
+    return a.id < b.id ? -1 : 1
+  })
+  return plans
+}
+
+function renderStartPlans() {
+  const wrap = $('#startPlans')
+  if (!wrap) return
+  const plans = sortedSavedPlans()
+  const countEl = $('#startPlanCount')
+  if (countEl) countEl.textContent = plans.length + ' plan' + (plans.length === 1 ? '' : 's')
+  if (!plans.length) {
+    wrap.innerHTML =
+      '<div class="plan-cards-empty">No saved plans yet. Enter a website above or add a profile manually to create your first month.</div>'
+    return
+  }
+  wrap.innerHTML = plans
+    .map(function (plan) {
+      const pids = planProfileIds(plan)
+      const total = plan.posts.length
+      const used = usedCountForPlan(plan)
+      const current = plan.id === store.currentPlanId
+      const source = planSourceInfo(plan, pids.length)
+      const pct = total ? (used / total) * 100 : 0
+      const starter = plan.source === 'starter'
+      const meta = starter
+        ? fmtRangeShort(plan.startDate, plan.endDate)
+        : plan.label + ' · ' + fmtMonthDay(plan.startDate) + ' to ' + fmtMonthDay(plan.endDate)
+      const summary = captions ? captions.planSummary(plan) : null
+      const photoSummary = photos ? photos.planSummary(plan) : null
+      let facts = total + ' posts · ' + pids.length + ' profile' + (pids.length === 1 ? '' : 's')
+      if (summary) {
+        facts += ' · ' + summary.facts.approved + ' fact' + (summary.facts.approved === 1 ? '' : 's')
+        if (summary.drafts.total)
+          facts +=
+            ' · ' +
+            summary.drafts.approved +
+            ' of ' +
+            summary.drafts.total +
+            ' caption' +
+            (summary.drafts.total === 1 ? '' : 's') +
+            ' approved'
+      }
+      if (photoSummary) {
+        facts +=
+          ' · ' +
+          (photoSummary.total
+            ? photoSummary.approved +
+              ' of ' +
+              photoSummary.total +
+              ' photo' +
+              (photoSummary.total === 1 ? '' : 's') +
+              ' approved'
+            : 'No photos planned')
+        facts +=
+          ' · ' + photoSummary.assets + ' photo' + (photoSummary.assets === 1 ? '' : 's') + ' in library'
+      }
+      const stateHtml = current
+        ? '<span class="plan-card-state">' + icon('check', 13) + 'Current plan</span>'
+        : '<span class="plan-card-state">Saved in this browser</span>'
+      return (
+        '<article class="plan-card' +
+        (current ? ' is-current' : '') +
+        '" data-plan-card="' +
+        esc(plan.id) +
+        '">' +
+        '<div class="plan-card-top"><span class="source-pill ' +
+        source.cls +
+        '">' +
+        esc(source.label) +
+        '</span><span class="plan-card-used">' +
+        used +
+        ' of ' +
+        total +
+        ' used</span></div>' +
+        '<h3 class="plan-card-title">' +
+        esc(source.title) +
+        '</h3>' +
+        '<p class="plan-card-meta">' +
+        esc(meta) +
+        '</p>' +
+        '<p class="plan-card-facts">' +
+        esc(facts) +
+        '</p>' +
+        '<div class="plan-card-progress" role="presentation"><span style="width:' +
+        pct.toFixed(1) +
+        '%"></span></div>' +
+        '<div class="plan-card-foot">' +
+        stateHtml +
+        '<div class="plan-card-actions">' +
+        '<button type="button" class="btn btn-sm" data-facts-plan="' +
+        esc(plan.id) +
+        '">Facts' +
+        (summary && summary.facts.pending ? ' · ' + summary.facts.pending : '') +
+        '</button>' +
+        '<button type="button" class="btn btn-sm" data-photo-plan="' +
+        esc(plan.id) +
+        '">Photos' +
+        (photoSummary && photoSummary.total
+          ? ' · ' + photoSummary.approved + '/' + photoSummary.total
+          : '') +
+        '</button>' +
+        '<button type="button" class="btn btn-sm plan-card-open" data-open-plan="' +
+        esc(plan.id) +
+        '">Open posting sheet ' +
+        icon('arrow', 13) +
+        '</button></div></div>' +
+        '</article>'
+      )
+    })
+    .join('')
 }
 
 function planOptionLabel(plan) {
@@ -785,6 +942,8 @@ function postRow(r) {
   const c = getProfile(r.profileId)
   const used = isUsed(r.id)
   const usedAt = used ? currentPlan().used[r.id] : ''
+  const captionDraft = currentPlan().drafts ? currentPlan().drafts[r.id] : null
+  const photoSummary = photos ? photos.summaryFor(r.id, currentPlan().id) : null
   const style = '--row-accent:' + c.color + ';--row-soft:' + c.soft + ';'
   return (
     '' +
@@ -821,9 +980,33 @@ function postRow(r) {
     '<div class="post-title">' +
     esc(r.title) +
     '</div>' +
+    '<div class="row-detail-links">' +
     '<button type="button" class="details-btn" data-details="' +
     esc(r.id) +
     '">Full context + visual &rarr;</button>' +
+    '<button type="button" class="caption-link' +
+    (captionDraft ? (captionDraft.status === 'approved' ? ' is-approved' : ' is-draft') : '') +
+    '" data-caption-open="' +
+    esc(r.id) +
+    '">' +
+    (captionDraft
+      ? captionDraft.status === 'approved'
+        ? 'Caption approved'
+        : 'Caption draft'
+      : 'Write caption') +
+    ' &rarr;</button>' +
+    (photoSummary
+      ? '<button type="button" class="photo-link' +
+        (photoSummary.tone || '') +
+        '" data-photo-open="' +
+        esc(r.id) +
+        '"' +
+        (photoSummary.hasPhoto ? ' data-photo-mode="change"' : '') +
+        '>' +
+        esc(photoSummary.hasPhoto ? photoSummary.label : 'Add photo') +
+        ' &rarr;</button>'
+      : '') +
+    '</div>' +
     '</td>' +
     '<td class="cell-keyword">' +
     '<span class="kw-primary">' +
@@ -887,6 +1070,9 @@ function render(opts) {
   const wrap = $('#sheetWrap')
   const prevScroll = wrap ? wrap.scrollTop : 0
   renderHero()
+  renderStartPlans()
+  if (captions) captions.refreshIndicators()
+  if (photos) photos.refreshIndicators()
   renderPlanSelect()
   renderChips()
   renderWeekOptions()
@@ -900,6 +1086,57 @@ function render(opts) {
     const cb = document.querySelector('.used-check[data-id="' + opts.focusCheckbox + '"]')
     if (cb) cb.focus({ preventScroll: true })
   }
+}
+
+/* ============================================================
+   VIEW NAVIGATION
+   ============================================================ */
+function setView(view, opts) {
+  opts = opts || {}
+  activeView = view === 'sheet' ? 'sheet' : 'start'
+  const start = $('#startView')
+  const sheet = $('#sheetView')
+  if (start) start.hidden = activeView !== 'start'
+  if (sheet) sheet.hidden = activeView !== 'sheet'
+  $$('.app-tab').forEach(function (tab) {
+    const on = tab.getAttribute('data-view') === activeView
+    tab.classList.toggle('is-active', on)
+    if (on) tab.setAttribute('aria-current', 'page')
+    else tab.removeAttribute('aria-current')
+  })
+  if (activeView === 'start') renderStartPlans()
+  if (opts.scrollTop) window.scrollTo(0, 0)
+  if (opts.focusStart) {
+    const input = $('#startSiteInput')
+    if (input) input.focus({ preventScroll: true })
+  }
+}
+
+function goToView(view) {
+  const next = view === 'sheet' ? 'sheet' : 'start'
+  if (next === activeView) return
+  setView(next, { scrollTop: true })
+  if (next === 'sheet') render()
+}
+
+function openPlanFromStart(id) {
+  const plan = store.plans[id]
+  if (!plan) return
+  const changed = id !== store.currentPlanId
+  if (changed) {
+    store.currentPlanId = id
+    saveStore()
+  }
+  resetFilterState()
+  setView('sheet', { scrollTop: true })
+  render({ resetScroll: true })
+  if (changed) toast('Opened ' + (plan.siteLabel || plan.label) + '.')
+}
+
+function afterSitePlanCreated() {
+  resetFilterState()
+  setView('sheet', { scrollTop: true })
+  render({ resetScroll: true })
 }
 
 /* ============================================================
@@ -925,6 +1162,7 @@ function setUsed(id, used, opts) {
    POST DETAILS DRAWER
    ============================================================ */
 function renderModal() {
+  const plan = currentPlan()
   renderDetails({
     modalId,
     planPostById,
@@ -937,6 +1175,8 @@ function renderModal() {
     fmtUsedAt,
     destLabel,
     $,
+    draft: modalId && plan.drafts ? plan.drafts[modalId] : null,
+    photo: modalId && photos ? photos.summaryFor(modalId, plan.id) : null,
   })
 }
 function openModal(id) {
@@ -984,7 +1224,16 @@ function trapFocus(e, root) {
 }
 
 function syncBodyLock() {
-  document.body.classList.toggle('modal-open', !!(modalId || genState || setup.isOpen()))
+  document.body.classList.toggle(
+    'modal-open',
+    !!(
+      modalId ||
+      genState ||
+      setup.isOpen() ||
+      (captions && captions.isOpen()) ||
+      (photos && photos.isOpen())
+    ),
+  )
 }
 
 /* ============================================================
@@ -1458,11 +1707,59 @@ const setup = profileSetup({
   genYearRange,
   syncBodyLock,
   trapFocus,
-  resetFilterState,
   toast,
-  render,
   generateNewPlan,
   targetPlanId,
+  afterPlanCreated: afterSitePlanCreated,
+})
+
+const captions = createCaptions({
+  $,
+  $$,
+  esc,
+  icon,
+  toast,
+  copyText,
+  download,
+  store,
+  saveStore,
+  currentPlan,
+  getProfile,
+  libraryForProfile: engine.libraryForProfile,
+  CTA_META,
+  destLabel,
+  prettyUrl,
+  fmtDateLong,
+  hooks,
+  onChange: function () {
+    render()
+  },
+  closeDrawer: closeModal,
+  syncBodyLock,
+  trapFocus,
+  selected: function () {
+    return state.client
+  },
+})
+
+photos = createPhotos({
+  $,
+  esc,
+  icon,
+  toast,
+  store,
+  saveStore,
+  currentPlan,
+  getProfile,
+  onChange: function () {
+    render()
+  },
+  closeDrawer: closeModal,
+  syncBodyLock,
+  trapFocus,
+  selected: function () {
+    return state.client
+  },
 })
 
 function resetProgress() {
@@ -1501,6 +1798,61 @@ function switchPlan(id) {
    EVENT BINDINGS
    ============================================================ */
 function bindEvents() {
+  $$('.app-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      goToView(tab.getAttribute('data-view'))
+    })
+  })
+  $$('[data-goto-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      goToView(btn.getAttribute('data-goto-view'))
+    })
+  })
+
+  const startForm = $('#startSiteForm')
+  const startInput = $('#startSiteInput')
+  const startError = $('#startSiteError')
+  if (startForm && startInput) {
+    startInput.addEventListener('input', function () {
+      if (!startError) return
+      startError.hidden = true
+      startError.textContent = ''
+    })
+    startForm.addEventListener('submit', function (e) {
+      e.preventDefault()
+      const raw = startInput.value.trim()
+      if (!raw) {
+        if (startError) {
+          startError.textContent = 'Enter a business website address to start.'
+          startError.hidden = false
+        }
+        startInput.focus()
+        return
+      }
+      const result = setup.openFromStart(raw)
+      if (startError) {
+        if (result && result.ok) {
+          startError.hidden = true
+          startError.textContent = ''
+        } else {
+          startError.textContent =
+            (result && result.error) || 'Enter a full website address, such as example.com.'
+          startError.hidden = false
+        }
+      }
+      if (!result || !result.ok) startInput.focus()
+    })
+  }
+
+  const startPlans = $('#startPlans')
+  if (startPlans) {
+    startPlans.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-open-plan]')
+      if (!btn) return
+      openPlanFromStart(btn.getAttribute('data-open-plan'))
+    })
+  }
+
   $('#planSelect').addEventListener('change', function (e) {
     switchPlan(e.target.value)
   })
@@ -1651,6 +2003,7 @@ function bindEvents() {
 function init() {
   initRing()
   bindEvents()
+  setView('start')
   render()
 }
 

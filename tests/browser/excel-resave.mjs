@@ -8,7 +8,7 @@ try {
   page.setDefaultTimeout(4500)
   page.on('pageerror', (e) => console.log(e.message))
   await page.goto(pathToFileURL('dist/share/GMB Planner.html').href)
-  await page.click('#historyOpen')
+  await page.click('[data-open-history]')
   for (const [name, count] of [
     ['reference-keyword', 41],
     ['reference-compact', 42],

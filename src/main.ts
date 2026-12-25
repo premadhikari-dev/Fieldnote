@@ -13,8 +13,7 @@ const historyUI = mountHistory(plans, calendar)
 Object.assign(hooks, historyUI)
 startPlanner()
 const backupFile = document.querySelector<HTMLInputElement>('#backupFile')!
-document.getElementById('addProfile')!.onclick = calendar.manualProfile
-document.getElementById('backup')!.onclick = () => {
+function backUpPlans() {
   download(
     JSON.stringify({ workspace: plans }),
     'Planner backup ' + localDate() + '.json',
@@ -22,7 +21,18 @@ document.getElementById('backup')!.onclick = () => {
   )
   calendar.toast('Plans only. Save post history separately in Excel.')
 }
-document.getElementById('restore')!.onclick = () => backupFile.click()
+function pickRestoreFile() {
+  backupFile.click()
+}
+document.querySelectorAll<HTMLElement>('#addProfile, [data-manual-profile]').forEach((button) => {
+  button.onclick = calendar.manualProfile
+})
+document.querySelectorAll<HTMLElement>('#backup, [data-tools-action="backup"]').forEach((button) => {
+  button.onclick = backUpPlans
+})
+document.querySelectorAll<HTMLElement>('#restore, [data-tools-action="restore"]').forEach((button) => {
+  button.onclick = pickRestoreFile
+})
 backupFile.onchange = async () => {
   const file = backupFile.files?.[0]
   backupFile.value = ''

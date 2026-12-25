@@ -25,6 +25,7 @@ import {
   seasonForMonth,
 } from '../../core/planner/dates'
 import { capitalize } from '../../adapters/website/reader'
+import { candidateFactsFromReview, mergeFactCandidates } from '../../core/facts/facts'
 const { CLIENTS } = catalog
 export function profileSetup({
   $,
@@ -36,11 +37,10 @@ export function profileSetup({
   genYearRange,
   syncBodyLock,
   trapFocus,
-  resetFilterState,
   toast,
-  render,
   generateNewPlan,
   targetPlanId,
+  afterPlanCreated,
 }) {
   let siteState = null
   let siteLastFocus = null
@@ -51,27 +51,47 @@ export function profileSetup({
     return parseMonthKey(defaultNextMonthKey(plan))
   }
 
-  function openSiteModal() {
+  function openSiteModal(initialUrl) {
     const dm = siteDefaultMonth(currentPlan())
+    const raw = typeof initialUrl === 'string' ? initialUrl.trim() : ''
     siteLastFocus = document.activeElement
     siteState = {
       phase: 'input',
-      url: '',
+      url: raw,
       stage: 0,
       error: '',
       month: dm.month,
       year: dm.year,
       analysis: null,
     }
-    renderSiteModal()
     const modal = $('#siteModal')
+    if (!modal) return
     modal.classList.add('is-open')
     modal.setAttribute('aria-hidden', 'false')
     syncBodyLock()
+    if (raw) {
+      runSiteAnalysis(raw)
+      return
+    }
+    renderSiteModal()
     window.setTimeout(function () {
       const input = $('#siteUrlInput')
       if (input) input.focus()
     }, 80)
+  }
+
+  function openFromStart(rawUrl) {
+    let normalized
+    try {
+      normalized = normalizeSiteUrl(rawUrl)
+    } catch (e) {
+      return {
+        ok: false,
+        error: e && e.message ? e.message : 'Enter a full website address, such as example.com.',
+      }
+    }
+    openSiteModal(normalized)
+    return { ok: true, url: normalized }
   }
 
   function closeSiteModal() {
@@ -167,6 +187,7 @@ export function profileSetup({
         '<p class="site-help">Online analysis may send this URL and linked public pages to Jina Reader and Microlink. Only enter public sites. For offline entry use Add profile.</p>' +
         '<div class="site-actions">' +
         '<span class="site-foot-note">Analysis usually takes 5 to 20 seconds.</span>' +
+        '<button type="button" class="link-btn" data-site-action="manual">Add a profile manually instead</button>' +
         '<button type="button" class="btn" data-site-action="cancel">Cancel</button>' +
         '</div>' +
         '</form>'
@@ -196,6 +217,7 @@ export function profileSetup({
         '</div>' +
         '<p class="site-help" style="margin-top:12px">Check that the link opens in a normal browser, remove any extra tracking text after the domain, and try again. Some sites block automated readers completely.</p>' +
         '<div class="site-actions">' +
+        '<button type="button" class="link-btn" data-site-action="manual">Add profile manually</button>' +
         '<button type="button" class="btn" data-site-action="cancel">Close</button>' +
         '<button type="button" class="btn btn-primary" data-site-action="retry">Try again</button>' +
         '</div>'
@@ -352,7 +374,7 @@ export function profileSetup({
       '<div class="site-preview" id="siteMonthPreview"></div>' +
       '</div>' +
       '</div>' +
-      '<p class="site-mini-note" style="margin-top:10px">The generator builds 8 posts for this business: 5 generic posts and 3 seasonal posts for the selected month, with all five intents covered. Posts are saved as a new plan and can be renewed or extended to another month later.</p>' +
+      '<p class="site-mini-note" style="margin-top:10px">The generator builds 8 posts for this business: 5 generic posts and 3 seasonal posts for the selected month, with all five intents covered. The details above are saved as pending facts. After the plan opens, open Verified facts to approve them before writing captions.</p>' +
       '<div class="site-actions">' +
       '<span class="site-foot-note">You can edit these fields before generating.</span>' +
       '<button type="button" class="btn" data-site-action="cancel">Cancel</button>' +
@@ -572,17 +594,19 @@ export function profileSetup({
       if (!ok) return
     }
     store.profiles[pid] = profile
+    if (!store.facts || typeof store.facts !== 'object') store.facts = {}
+    const candidates = candidateFactsFromReview(pid, profile, mergedAnalysis, new Date().toISOString())
+    store.facts[pid] = mergeFactCandidates(store.facts[pid], candidates)
     const source = { id: 'site-source', posts: [], used: {}, siteLabel: name }
     const plan = generateNewPlan(monthKey, new Set(), source, [pid])
-    plan.source = 'site'
+    plan.source = a.manual ? 'manual' : 'site'
     plan.siteLabel = name
-    plan.analysisUrl = a.url
+    plan.analysisUrl = a.manual ? '' : a.url
     store.plans[plan.id] = plan
     store.currentPlanId = plan.id
     saveStore()
     closeSiteModal()
-    resetFilterState()
-    render({ resetScroll: true })
+    if (typeof afterPlanCreated === 'function') afterPlanCreated()
     toast(plan.label + ' plan created for ' + name + ' with ' + plan.posts.length + ' posts.')
   }
 
@@ -623,6 +647,10 @@ export function profileSetup({
           closeSiteModal()
           return
         }
+        if (act === 'manual') {
+          manualProfile()
+          return
+        }
         if (act === 'retry') {
           siteState.phase = 'input'
           siteState.error = ''
@@ -645,8 +673,12 @@ export function profileSetup({
     })
   }
   function manualProfile() {
-    openSiteModal()
+    if (!siteState) openSiteModal()
+    if (!siteState) return
+    siteRunId += 1
     siteState.phase = 'review'
+    siteState.error = ''
+    siteState.url = ''
     siteState.analysis = {
       manual: true,
       url: 'https://example.org/',
@@ -658,7 +690,8 @@ export function profileSetup({
       trustSignals: [],
     }
     renderSiteModal()
-    $('#siteNameInput').focus()
+    const nameInput = $('#siteNameInput')
+    if (nameInput) nameInput.focus()
   }
-  return { manualProfile, bindSiteEvents, closeSiteModal, isOpen: () => !!siteState }
+  return { manualProfile, openFromStart, bindSiteEvents, closeSiteModal, isOpen: () => !!siteState }
 }

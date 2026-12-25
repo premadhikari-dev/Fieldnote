@@ -1,10 +1,11 @@
-<div class="workspace-bar">
-  <button type="button" class="btn excel-action" id="historyOpen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M2 6h12M2 10h12M6 6v8"/></svg> Excel history</button>
+<div class="workspace-bar" aria-label="History and plan data">
+  <span class="workspace-label">History &amp; data</span>
+  <button type="button" class="btn btn-sm excel-action" id="historyOpen"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M2 6h12M2 10h12M6 6v8"/></svg> Excel history</button>
   <span id="historySummary" aria-live="polite"></span>
-  <button type="button" class="btn" id="addProfile">+ Add profile</button>
-  <button type="button" class="btn" id="backup">Back up plans</button>
-  <button type="button" class="btn" id="restore">Restore plans</button>
-  <input id="backupFile" type="file" accept=".json" hidden>
+  <button type="button" class="btn btn-sm facts-action" id="factsOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> <span id="factsOpenLabel">Verified facts</span></button>
+  <button type="button" class="btn btn-sm" id="addProfile">+ Add profile</button>
+  <button type="button" class="btn btn-sm" id="backup">Back up plans</button>
+  <button type="button" class="btn btn-sm" id="restore">Restore plans</button>
 </div>
 <dialog id="history" aria-labelledby="historyHeading">
   <header><div><small>LOCAL WORKBOOK</small><h2 id="historyHeading">Excel history</h2></div><button class="btn" id="historyClose">Close</button></header>

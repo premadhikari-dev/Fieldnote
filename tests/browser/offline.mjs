@@ -42,10 +42,30 @@ try {
       return file
     }
     const path = owner ? 'dist/owner/GMB Planner - Owner.html' : 'dist/share/GMB Planner.html'
+    const starterPlanId = owner ? 'winter-2026-27' : 'demo-plan'
     await open(path)
     await page.screenshot({ path: 'test-results/' + edition + '.png' })
+    assert.equal(await page.locator('#startView').isVisible(), true)
+    assert.equal(await page.locator('#sheetView').isVisible(), false)
     assert.equal(await count(), owner ? 48 : 8)
-    console.log(edition, 'loaded', await count())
+    assert.match(await text('#startPlans'), /winter|Starter|Example/i)
+    assert((await page.locator('[data-open-plan]').count()) >= 1)
+    console.log(edition, 'loaded on start view', await count())
+    await click('#startAnalyzeBtn')
+    assert.match(await text('#startSiteError'), /Enter a business website address/)
+    await fill('#startSiteInput', 'localhost')
+    assert.equal(await page.locator('#startSiteError').isVisible(), false)
+    await click('#startAnalyzeBtn')
+    assert.match(await text('#startSiteError'), /full website address/)
+    assert.equal(await $('#siteModal').getAttribute('aria-hidden'), 'true')
+    assert.equal(await count(), owner ? 48 : 8)
+    await click('[data-open-history]')
+    assert.equal(await page.locator('#history').isVisible(), true)
+    await click('#historyClose')
+    assert.equal(await page.locator('#history').isVisible(), false)
+    await click('[data-view="sheet"]')
+    assert.equal(await page.locator('#sheetView').isVisible(), true)
+    assert.equal(await page.locator('#startView').isVisible(), false)
     if (owner) {
       await click(`[data-client="${fixtures.first}"]`)
       assert.equal(await count(), 8)
@@ -160,6 +180,61 @@ try {
     await click('#siteGenerateBtn')
     assert.equal(await count(), 8)
     assert.match(await text('#chips'), /Synthetic/)
+
+    // Saved plans and plan switching from the start view
+    await click('[data-view="start"]')
+    assert.equal(await page.locator('#startView').isVisible(), true)
+    assert.match(await text('#startPlans'), /Synthetic Studio/)
+    await click(`[data-open-plan="${starterPlanId}"]`)
+    assert.equal(await page.locator('#sheetView').isVisible(), true)
+    assert.equal(await count(), owner ? 48 : 8)
+    await click('[data-view="start"]')
+    await page
+      .locator('#startPlans .plan-card', { hasText: 'Synthetic Studio' })
+      .locator('[data-open-plan]')
+      .click()
+    assert.equal(await page.locator('#sheetView').isVisible(), true)
+    assert.equal(await count(), 8)
+    assert.match(await text('#chips'), /Synthetic/)
+
+    // Website analysis starts from the start view form and lands on the sheet
+    await click('[data-view="start"]')
+    await page.evaluate(() => {
+      window.fetch = async (url) => {
+        if (!String(url).startsWith('https://r.jina.ai/https://example.org/'))
+          throw Error('Unexpected reader')
+        return new Response(
+          '<html><head><title>Example Services</title><script type="application/ld+json">' +
+            JSON.stringify({
+              '@type': 'LocalBusiness',
+              name: 'Example Services',
+              address: { addressLocality: 'Demo City', addressRegion: 'CA' },
+            }) +
+            '</script></head><body><h1>Example Services</h1><a href="/services/heating">Heating service</a><p>Heating and cooling services for your home in Demo City. Our team offers maintenance services and repairs.</p></body></html>',
+        )
+      }
+    })
+    await fill('#startSiteInput', 'example.org')
+    await click('#startAnalyzeBtn')
+    await $('#siteNameInput').waitFor()
+    assert.equal(await $('#siteModal').getAttribute('aria-hidden'), 'false')
+    await fill('#siteNameInput', 'Website Fixture')
+    await click('#siteGenerateBtn')
+    await $('#siteModal').waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('#sheetView').isVisible(), true)
+    assert.equal(await page.locator('#startView').isVisible(), false)
+    assert.equal(await count(), 8)
+    assert.match(await text('#chips'), /Website Fixture/)
+    await page.screenshot({ path: 'test-results/' + edition + '-sheet.png' })
+    await click('[data-view="start"]')
+    assert.match(await text('#startPlans'), /Website Fixture/)
+    assert.match(await text('#startPlanCount'), owner ? /4 plans/ : /3 plans/)
+    await page
+      .locator('#startPlans .plan-card', { hasText: 'Website Fixture' })
+      .locator('[data-open-plan]')
+      .click()
+    assert.equal(await page.locator('#sheetView').isVisible(), true)
+
     const backup = await download('#backup')
     const raw = readFileSync(await backup.path(), 'utf8')
     assert(!raw.includes('A test caption'))
@@ -170,7 +245,12 @@ try {
     })
     await page.waitForTimeout(250)
     await page.reload()
-    assert.match(await text('#chips'), /Synthetic/)
+    assert.equal(await page.locator('#startView').isVisible(), true)
+    assert.match(await text('#startPlans'), /Website Fixture/)
+    assert.match(await text('#startPlans'), /Synthetic Studio/)
+    await click('[data-view="sheet"]')
+    assert.match(await text('#chips'), /Website Fixture/)
+    assert.equal(await count(), 8)
     assert.deepEqual(errors, [])
     assert.deepEqual(unexpectedAlerts, [])
     assert.deepEqual(network, [])

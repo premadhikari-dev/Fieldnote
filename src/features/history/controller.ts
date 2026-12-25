@@ -5,6 +5,7 @@ import { readWorkbook, columns, type Sheet, type Workbook } from '../../adapters
 import { blankWorkbook } from '../../adapters/excel/create'
 import { makeCopy } from '../../adapters/excel/write'
 import { download, localDate } from '../../adapters/browser/download'
+import { approvedImageFor } from '../../core/photos/matching'
 import {
   collision,
   confirmed,
@@ -41,6 +42,8 @@ export function mountHistory(plans: Store, calendar: Calendar) {
   document.getElementById('workspace')!.innerHTML = panel
   const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
   const dialog = el<HTMLDialogElement>('history')
+  // Keep the dialog outside the hidden Posting sheet view so it can open from Start a plan too.
+  if (dialog && dialog.parentElement !== document.body) document.body.appendChild(dialog)
   const location = el<HTMLSelectElement>('location')
   const chooser = el<HTMLInputElement>('excelFile')
   const sheetChoice = el<HTMLSelectElement>('sheetChoice')
@@ -275,9 +278,16 @@ export function mountHistory(plans: Store, calendar: Calendar) {
   search.oninput = list
   function prefill() {
     const p = briefs().find((b) => b.id === choices.value)
-    field('title').value = p?.title ?? ''
-    field('target').value = p?.targetUrl ?? ''
+    const plan = plans.plans[plans.currentPlanId]
+    const draft = p ? plan.drafts?.[p.id] : undefined
+    const approved = !!(draft && draft.status === 'approved' && draft.body.trim())
+    const approvedImage = p ? approvedImageFor(plan, plans, p.id) : null
+    field('title').value = approved ? draft!.title : (p?.title ?? '')
+    field('caption').value = approved ? draft!.body : ''
+    field('target').value = approved ? draft!.targetUrl : (p?.targetUrl ?? '')
     field('keyword').value = p?.keyword ?? ''
+    field('image').value = approvedImage?.fileName ?? ''
+    field('imageLink').value = ''
   }
   choices.onchange = prefill
   function record() {
@@ -456,12 +466,20 @@ export function mountHistory(plans: Store, calendar: Calendar) {
     e.preventDefault()
     close()
   }
-  el('historyOpen').onclick = () => show()
+  document
+    .querySelectorAll<HTMLElement>('#historyOpen, [data-open-history]')
+    .forEach((button) => (button.onclick = () => show()))
   window.addEventListener('beforeunload', (e) => {
     if (!form.hidden || Array.from(sessions.values()).some(dirty)) {
       e.preventDefault()
       e.returnValue = true
     }
   })
-  return { refresh, match, record: show }
+  return {
+    refresh,
+    match,
+    record: show,
+    sessions: () =>
+      Array.from(sessions.entries()).map(([profileId, s]) => ({ profileId, rows: all(s) })),
+  }
 }

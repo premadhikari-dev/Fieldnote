@@ -17,6 +17,8 @@
     "dev": "vite",
     "test": "vitest run --configLoader native",
     "browser": "node tests/browser/offline.mjs",
+    "phase2": "node tests/browser/phase2.mjs",
+    "phase3": "node tests/browser/phase3.mjs",
     "owner": "node tools/build.mjs --owner",
     "excel": "node tests/browser/excel.mjs",
     "recovery": "node tests/browser/recovery.mjs",
@@ -24,10 +26,13 @@
     "format": "prettier --write \"src/**/*.{ts,js}\" \"tests/**/*.{ts,mjs}\" tools/build.mjs vite.config.ts",
     "release:owner": "npm run release && npm run owner"
   },
-  "description": "Offline Google Business Profile post planning and Excel history in a single HTML file.",
+  "description": "Offline Google Business Profile post planning, verified facts, caption drafts, photo review and Excel history in a single HTML file.",
   "version": "1.0.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/premadhikari-dev/gbp-post-planner.git"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
   }
 }

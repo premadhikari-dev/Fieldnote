@@ -411,6 +411,8 @@ export function createPlanner(
       renewVersion: 0,
       posts: sortPlanPosts(posts),
       used: {},
+      drafts: {},
+      visuals: {},
     }
   }
 
@@ -531,6 +533,18 @@ export function createPlanner(
     })
 
     plan.posts = sortPlanPosts(keptAll.concat(newPosts))
+    if (plan.drafts) {
+      const liveIds = new Set(plan.posts.map((p) => p.id))
+      Object.keys(plan.drafts).forEach((postId) => {
+        if (!liveIds.has(postId)) delete plan.drafts![postId]
+      })
+    }
+    if (plan.visuals) {
+      const liveIds = new Set(plan.posts.map((p) => p.id))
+      Object.keys(plan.visuals).forEach((postId) => {
+        if (!liveIds.has(postId)) delete plan.visuals![postId]
+      })
+    }
     plan.updatedAt = new Date().toISOString()
     plan.renewVersion = renewVersion
     return { plan: plan, refreshed: newPosts.length, kept: keptAll.length }
