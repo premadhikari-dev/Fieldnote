@@ -1,8 +1,8 @@
 # Phase 2 implementation prompt · Verified facts and finished captions
 
-**Status:** implemented in the current app. This prompt is kept as the Phase 2 scope record. Phase 3 is covered by [PHASE-3-PROMPT.md](./PHASE-3-PROMPT.md).
+**Status:** implemented in the current app. This prompt is kept as the Phase 2 scope record. Phase 3 and Phase 4 are covered by [PHASE-3-PROMPT.md](./PHASE-3-PROMPT.md) and [PHASE-4-PROMPT.md](./PHASE-4-PROMPT.md).
 
-Use the text below for the **next coding session**. Phase 2 is a plan. Implementation begins when this prompt is assigned.
+This prompt was used for the Phase 2 implementation.
 
 ---
 

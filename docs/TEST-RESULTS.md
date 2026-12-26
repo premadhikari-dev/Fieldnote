@@ -4,6 +4,10 @@
 
 The Phase 1 standalone test suite has eight tests. Three additional owner regression tests require the private catalog and original HTML.
 
+## Planning update - December 26, 2026
+
+Planning and continuation documents were added for Phase 4, the weekly multi-platform content workspace for Blogger, Medium, Substack, SlideShare, Flipboard and bookmarking sites. No runtime source, build output, workbook behavior or test code changed in this planning update. The verification below remains the Phase 3 result. Phase 4 is planned only and has not been implemented or verified.
+
 ## Phase 3 update - photos, policy checks and export
 
 - `npm run check` passed and `npm test` passed 56 tests across 5 files: the 11 Phase 1 tests, 24 Phase 2 tests and 21 Phase 3 tests. The Phase 3 tests cover photo file type, size and dimension checks, rights and visual review requirements, strict-mode exclusions for stock, synthetic, heavily altered and contact-bearing images, non-strict review notes, matching and tag parsing, four-item shot lists from the visual brief and approved facts, crop clamping and rectangle math for each aspect, safe export filenames, approved image selection, concept prompt guardrails, inline image response parsing, and photo and visual backup round trips plus rejection of unsafe or mismatched records.

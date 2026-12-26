@@ -6,7 +6,7 @@ Plan four weeks of Google Business Profile posts, track ideas by location, and k
 
 ![Start a plan view with a business website address field, saved plans and offline tools](docs/start.png)
 
-Planning documents: [product strategy](PROJECT-STRATEGY.md) · [Phase 1 prompt](PHASE-1-PROMPT.md) · [Phase 2 prompt](PHASE-2-PROMPT.md) · [Phase 3 prompt](PHASE-3-PROMPT.md). Phase 1, Phase 2 and Phase 3 are shipped.
+Planning documents: [product strategy](PROJECT-STRATEGY.md) · [platform research](docs/PLATFORM-RESEARCH.md) · [Phase 1 prompt](PHASE-1-PROMPT.md) · [Phase 2 prompt](PHASE-2-PROMPT.md) · [Phase 3 prompt](PHASE-3-PROMPT.md) · [Phase 4 prompt](PHASE-4-PROMPT.md). Phase 1, Phase 2 and Phase 3 are shipped. Phase 4, weekly multi-platform posts for Blogger, Medium, Substack, SlideShare, Flipboard and bookmarking sites, is planned and is not in the current download. Cross-model continuation notes are in [AGENTS.md](AGENTS.md).
 
 ## Start in five steps
 

@@ -1,8 +1,8 @@
 # Phase 3 implementation prompt - Photo generation and review
 
-**Status:** implemented in the current app. This prompt is kept as the Phase 3 scope record. Phase 4 has not been written yet.
+**Status:** implemented in the current app. This prompt is kept as the Phase 3 scope record. Phase 4 is planned in [PHASE-4-PROMPT.md](./PHASE-4-PROMPT.md).
 
-Use the text below for the next coding session after Phase 2. Phase 3 is a plan. Implementation begins when this prompt is assigned.
+This prompt was used for the Phase 3 implementation.
 
 ---
 
