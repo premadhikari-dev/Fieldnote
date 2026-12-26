@@ -38,6 +38,6 @@ if (!page.includes('<style>') || /<script [^>]*src=/.test(page)) throw Error('Un
     throw Error('Private data in portable build')
 }
 mkdirSync(dir, { recursive: true })
-const path = join(dir, owner ? 'GMB Planner - Owner.html' : 'GMB Planner.html')
+const path = join(dir, owner ? 'Fieldnote - Owner.html' : 'Fieldnote.html')
 writeFileSync(path, page)
 console.log(path, Buffer.byteLength(page), 'bytes')

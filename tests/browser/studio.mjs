@@ -1,11 +1,15 @@
 import { launch } from './launch.mjs'
 import { pathToFileURL } from 'node:url'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 mkdirSync('test-results', { recursive: true })
-const file = 'dist/share/GMB Planner.html'
+const file = 'dist/share/Fieldnote.html'
 assert.doesNotMatch(readFileSync(file, 'utf8'), /furnace tune|heat pump|gbp-local-v3-|HVAC repair/i)
 const fixture = JSON.parse(readFileSync('tests/studio-fixture.json', 'utf8'))
+// Exercise a folder and filename change with a clean, isolated browser profile.
+const previousFile = 'test-results/previous/GMB Planner.html'
+mkdirSync('test-results/previous', { recursive: true })
+copyFileSync(file, previousFile)
 const browser = await launch()
 try {
   const page = await browser.newPage({ offline: true, viewport: { width: 1360, height: 910 } })
@@ -115,7 +119,7 @@ try {
       return new Response('<!doctype html><html><body>' + html + ' '.repeat(300) + '</body></html>')
     }
   })
-  await page.goto(pathToFileURL(file).href)
+  await page.goto(pathToFileURL(previousFile).href)
   const $ = (s) => page.locator(s).first()
   const click = (s) => $(s).click()
   const val = (s) => $(s).inputValue()
@@ -325,7 +329,14 @@ try {
   assert.match(await $('#platformFields').innerText(), /Tags/)
   await mobile()
   await click('#reset')
-  await page.reload()
+  const stored = () =>
+    page.evaluate(() =>
+      Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('fieldnote.'))),
+    )
+  const beforeRename = await stored()
+  assert(beforeRename['fieldnote.providers.v2'] && beforeRename['fieldnote.sites.v1'])
+  await page.goto(pathToFileURL(file).href)
+  assert.deepEqual(await stored(), beforeRename)
   await click('#sites button')
   assert(await $('#historyPanel').isVisible())
   assert.equal(await page.locator('#savedWork button').count(), 18)

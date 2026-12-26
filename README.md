@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-For a portable copy, run `npm run build` and open **dist/share/GMB Planner.html**. Keep the same file path and browser profile to retain access to saved work. The existing filename is intentional.
+For a portable copy, run `npm run build` and open **dist/share/Fieldnote.html**. Keep the same file path and browser profile to retain access to saved work. Use the same browser profile you used before the rename.
 
 ## Project map
 
