@@ -17,20 +17,81 @@ export const legacyNames: Record<number, string> = {
   3: 'Newsletter',
   5: 'Social bookmark',
 }
-export const minimumWords = [18, 300, 35, 45, 20, 8, 30, 180, 8, 30, 30]
 export const directions = [
   'Write a local Google update.',
-  'Blogger. Write a 350 to 600 word article. Answer the query early, add useful subheadings, tradeoffs and a concrete example. Supply a search description in extra under 150 characters and 3 to 8 comma separated labels in tags.',
+  'Blogger. Write a complete, well-structured article for the chosen article type.',
   'LinkedIn. Offer a professional perspective with a specific observation and its practical implications. Invite a thoughtful response.',
-  'Substack. Write a 180 to 350 word email letter. Use the title for the subject. Give one useful takeaway and a natural closing. No invented personal stories. Supply a subtitle in extra and 2 to 5 tags.',
+  'Substack. Write a complete newsletter letter that feels personal and useful. Use the title for the subject line. Open with a greeting, give one clear takeaway grounded in the supplied material, and close naturally. Length can vary to fit the idea. No invented personal stories. Supply a subtitle in extra and 2 to 5 tags.',
   'Describe this business accurately in third person, highlighting the relevant offering, customers and verified service area if known.',
-  'Diigo. Write a 20 to 70 word bookmark description, explaining what the linked page helps someone do. Supply 2 to 6 searchable tags.',
+  'Diigo. Write a concise bookmark description explaining what the linked page helps someone do. Supply 2 to 6 searchable tags.',
   'Give practical help in a conversational voice. Disclose the business affiliation, invite discussion and avoid sales pitches or impersonating customers.',
-  'Medium. Write a 300 to 550 word independent essay around a tension, concrete observation or surprising question. Use a different opening, examples and structure from Blogger. Supply a subtitle in extra and 1 to 5 Medium topics as tags.',
-  'Flipboard. Write only a 25 to 65 word personal editorial caption for a link Flip. Give readers a reason to open the page. Suggest a relevant Magazine name in extra.',
-  'SlideShare. Body must be 6 to 8 separate slides, one line per slide separated by newlines. Each line needs a heading and a useful point. No slide numbers. Provide an 80 to 150 word presentation description in extra, a category in category and 3 to 8 tags.',
-  'Tumblr. Write a short 60 to 160 word conversational text post with short paragraphs, a memorable detail and a closing thought. Supply 3 to 8 discovery tags.',
+  'Medium. Write a complete, well-structured independent essay for the chosen article type. Use a different opening, examples and structure from Blogger.',
+  'Flipboard. Write only a short personal editorial caption for a link Flip. Give readers a reason to open the page. Suggest a relevant Magazine name in extra.',
+  'SlideShare. Body must be 6 to 8 separate slides, one line per slide separated by newlines. Each line needs a heading and a useful point. No slide numbers. Provide a presentation description in extra, a category in category and 3 to 8 tags.',
+  'Tumblr. Write a short conversational text post with short paragraphs, a memorable detail and a closing thought. Supply 3 to 8 discovery tags.',
 ]
+export const articleTypes = [
+  { id: 'auto', label: 'Choose automatically' },
+  { id: 'informational', label: 'Informational guide' },
+  { id: 'listicle', label: 'Listicle' },
+  { id: 'howto', label: 'How-to guide' },
+  { id: 'comparison', label: 'Comparison' },
+  { id: 'qa', label: 'Question and answer' },
+] as const
+export type ArticleType = (typeof articleTypes)[number]['id']
+export const isArticleFormat = (index: number) => index === 1 || index === 7
+export function articleTypeLabel(type: string | undefined) {
+  return articleTypes.find((item) => item.id === type)?.label || 'Choose automatically'
+}
+export function resolveArticleType(
+  requested: string | undefined,
+  idea: { title?: string; angle?: string; query?: string; need?: string } = {},
+  seed = 0,
+): Exclude<ArticleType, 'auto'> {
+  if (requested && requested !== 'auto' && articleTypes.some((item) => item.id === requested))
+    return requested as Exclude<ArticleType, 'auto'>
+  const text = [idea.title, idea.angle, idea.query, idea.need].join(' ').toLowerCase()
+  if (
+    /\b(listicle|checklist|tips|ways|ideas|questions|mistakes|reasons|things to know|list of)\b/.test(
+      text,
+    )
+  )
+    return 'listicle'
+  if (/\b(how to|how do|how can|steps?|prepare|set up|setup|start|begin|choose|plan)\b/.test(text))
+    return 'howto'
+  if (
+    /\b(vs\.?|versus|compare|comparison|difference|better|alternatives?|options?|pros and cons)\b/.test(
+      text,
+    )
+  )
+    return 'comparison'
+  const cycle = ['informational', 'listicle', 'howto', 'comparison', 'qa'] as const
+  return cycle[Math.abs(seed || 0) % cycle.length]
+}
+export function articleDirection(index: number, type: string) {
+  const structures: Record<string, string> = {
+    informational:
+      'Open with a short introduction that states the question and why it matters. Develop the answer in three to five sections with short standalone subheadings and one or two paragraphs under each. Include a concrete practical detail grounded in the supplied material and close with a brief takeaway.',
+    listicle:
+      'Open with a short introduction explaining what the list covers. Then give four to seven numbered items. Start each item on its own line with a number and period such as "1." followed by a short descriptive heading, then one or two short paragraphs of real substance for that item. Keep the numbering sequential and close with a brief takeaway.',
+    howto:
+      'Open with a short introduction. Present three to six practical steps in order. Each step needs a short standalone heading and one or two short paragraphs explaining what to do and why. Close with a brief takeaway.',
+    comparison:
+      'Open with the decision the reader faces. Compare two or three options under short standalone subheadings using the same criteria for each option, explain who each option suits, and close with a practical recommendation grounded in the supplied material.',
+    qa: 'Open with a short introduction. Answer three to five real customer questions. Use each question as a short standalone subheading followed by a direct answer in one or two paragraphs. Close with a brief takeaway.',
+  }
+  const chosen = structures[type] ? type : 'informational'
+  return (
+    'Article type: ' +
+    articleTypeLabel(chosen) +
+    '. ' +
+    structures[chosen] +
+    ' Write a proper, publishable article rather than notes or a bare summary. Use plain text paragraphs with blank lines between them and short standalone lines for subheadings. Do not use markdown symbols, links, hashtags, emojis, all caps headings or planning notes. Do not print the title again in the body. Choose a length that fits the topic without padding. Do not put unsupported numbers in titles or prose. List numbers at the start of a line are fine for list and step items. ' +
+    (index === 1
+      ? 'Supply a search description in extra under 150 characters and 3 to 8 comma separated labels in tags.'
+      : 'Supply a subtitle in extra and 1 to 5 Medium topics as tags.')
+  )
+}
 export type Metadata = { tags?: string; extra?: string; category?: string }
 export const fieldNames: Record<number, Partial<Record<keyof Metadata, string>>> = {
   1: { extra: 'Search description', tags: 'Labels' },

@@ -29,7 +29,7 @@ header {
 }
 .bar,
 main {
-  width: min(1120px, 91%);
+  width: min(1240px, 93%);
   margin: auto;
 }
 .bar,
@@ -298,9 +298,10 @@ article > .grid {
   min-width: 170px;
 }
 .desk {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+  grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
   margin-top: 22px;
-  gap: 28px;
+  gap: 26px;
+  align-items: start;
 }
 #ideas button {
   display: block;
@@ -491,6 +492,23 @@ dialog p {
 #aiStatus {
   overflow-wrap: anywhere;
   color: #93421c;
+}
+#providerDetect,
+#modelStatus,
+#modelAccess {
+  display: block;
+  margin-top: 8px;
+}
+#modelAccess {
+  color: var(--green);
+  font-weight: 600;
+}
+#modelList button {
+  margin-top: 8px;
+}
+#savedConnections .actions {
+  margin-top: 10px;
+  justify-content: flex-start;
 }
 #strategy p {
   overflow-wrap: anywhere;
@@ -735,4 +753,166 @@ dialog p {
 
 .desk > aside {
   min-width: 0;
+}
+
+.brief-panel {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #f4f7f0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+}
+.brief-panel h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.brief-fields {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.brief-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.brief-head .eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.3px;
+}
+.brief-head small {
+  margin: 0;
+  text-align: right;
+}
+.plan-nav {
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.plan-nav button {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.brief-fields label {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.brief-fields input,
+.brief-fields select,
+.brief-fields textarea {
+  margin-top: 5px;
+  font-size: 14px;
+  padding: 9px 11px;
+}
+#intentNote {
+  margin: 10px 0 14px;
+  padding: 10px;
+  font-size: 12px;
+}
+.reader {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 640px;
+  min-width: 0;
+}
+.reader-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.reader-kicker {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+#readerTitle {
+  margin: 6px 0 0;
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+#counter {
+  flex-shrink: 0;
+  max-width: 230px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #eef4e9;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: right;
+}
+#counter.warn {
+  background: #fff0d7;
+  color: #884005;
+}
+.body-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.body-field label {
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#body {
+  flex: 1;
+  min-height: 460px;
+  margin-top: 0;
+  padding: 18px;
+  background: #fdfefb;
+  font-size: 16px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.reader .buttons {
+  margin-top: 4px;
+}
+@media (max-width: 850px) {
+  .brief-panel {
+    position: static;
+  }
+  .reader {
+    min-height: 0;
+  }
+  #body {
+    min-height: 320px;
+  }
+  .reader-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+  #counter {
+    max-width: none;
+    text-align: left;
+  }
+  #readerTitle {
+    font-size: 24px;
+  }
+}
+@media (max-width: 560px) {
+  .brief-panel {
+    padding: 16px;
+  }
 }

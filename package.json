@@ -22,7 +22,24 @@
     "release:owner": "npm run release && npm run owner",
     "verify": "npm run release:owner && npm run browser"
   },
-  "description": "A portable content studio for local SEO and platform-specific writing.",
+  "description": "Fieldnote is a portable, offline-first SEO content studio that turns a website or business profile into multi-platform content ideas and drafts, with saved AI keys, automatic model fallback and offline writing.",
+  "keywords": [
+    "seo",
+    "content-marketing",
+    "content-studio",
+    "local-seo",
+    "ai-writing",
+    "multi-platform",
+    "offline-first",
+    "portable-html",
+    "typescript",
+    "vite"
+  ],
+  "author": "premadhikari-dev",
+  "homepage": "https://github.com/premadhikari-dev/Fieldnote#readme",
+  "bugs": {
+    "url": "https://github.com/premadhikari-dev/Fieldnote/issues"
+  },
   "version": "1.0.0",
   "repository": {
     "type": "git",

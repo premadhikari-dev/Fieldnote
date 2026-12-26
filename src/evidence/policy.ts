@@ -59,7 +59,7 @@ const CLAIM_TERMS = [
 ]
 
 const OFFER_RE =
-  /\b(?:specials?|discounts?|coupons?|deals?|promotions?|sales?|offers?|financing|free estimates?|free audits?|no cost)\b|%\s*off|\$\s*\d/gi
+  /\b(?:specials|special (?:pricing|prices?|rates?|offers?|deals?)|discounts?|coupons?|deals?(?!\s+with\b)|promotions?|sales?|(?:limited(?:[ -]time)?|exclusive|current|introductory|seasonal|promotional|today['’]s|bonus|welcome|last[ -]minute) offers?|(?:claim|redeem|grab|get|unlock|take advantage of) (?:(?:our|the|this|your|an?) )?offers?|offers? (?:ends?|expires?|valid|available|applies|today|only|now|runs?)|(?:this|our|an|the|your) offers?\b|on offer|financing|free estimates?|free audits?|no cost)\b|%\s*off|\$\s*\d/gi
 
 const REVIEW_CLAIM_PATTERNS = [
   /\b\d+\+?\s+(?:five star|5 star|reviews?|google reviews?|happy customers?|customers served)\b/gi,

@@ -1,3 +1,4 @@
+import { ModelError } from './providers'
 type Totals = { requests: number; tokens: number; reported: number; limited: boolean }
 const memory = new Map<string, Totals>()
 const day = () => new Date().toLocaleDateString('sv-SE')
@@ -33,11 +34,14 @@ function save(model: string, endpoint: string, totals: Totals) {
 export async function measuredFetch(model: string, endpoint: string, url: string, options: RequestInit) {
   const totals = usage(model, endpoint)
   if (totals.cap && totals.requests >= totals.cap)
-    throw Error('Your daily request budget has been reached. Switch models or adjust it in AI usage.')
+    throw new ModelError(
+      'Your daily request budget has been reached. Switch to another saved model or adjust it in AI usage.',
+      'budget',
+    )
   totals.requests++
   save(model, endpoint, totals)
   const res = await fetch(url, options)
-  if (res.ok || res.status === 429) {
+  if (res.ok || res.status === 429 || res.status === 402) {
     let count: unknown
     if (res.ok) {
       try {
@@ -46,7 +50,7 @@ export async function measuredFetch(model: string, endpoint: string, url: string
       } catch {}
     }
     const next = usage(model, endpoint)
-    next.limited = res.status === 429
+    next.limited = res.status === 429 || res.status === 402
     if (typeof count === 'number' && Number.isFinite(count) && count >= 0) {
       next.tokens += count
       next.reported++

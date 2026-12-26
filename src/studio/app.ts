@@ -1,16 +1,28 @@
 import './style.css'
 import {
+  articleTypeLabel,
+  articleTypes,
   bodyLabels,
   fieldNames,
   googleDirection,
   googleStyles,
+  isArticleFormat,
   legacyNames,
   plainGoogle,
+  resolveArticleType,
   fit,
   type Metadata,
 } from './channels'
 import { usage, setCap } from './usage'
-import { configure, connection } from './connections'
+import {
+  availableConnections,
+  configure,
+  connection,
+  connectionAccessLabel,
+  connectionLabel,
+  useModel,
+} from './connections'
+import { ModelError, fallbackAllowed } from './providers'
 import { profileFromSite, suggestProfile } from './source'
 import { gemini, onDevice, type Job } from './models'
 import {
@@ -20,6 +32,7 @@ import {
   readPlan,
   tidyTitle,
   readPosts,
+  DraftCheckError,
   writeTask,
   type Task,
   type Strategy,
@@ -462,6 +475,9 @@ el('profile').onsubmit = (e) => {
 googleStyles.forEach((name, i) =>
   (el('googleStyle') as HTMLSelectElement).add(new Option(name, String(i))),
 )
+articleTypes.forEach((item) =>
+  (el('articleType') as HTMLSelectElement).add(new Option(item.label, item.id)),
+)
 function nextStyle() {
   if (value('googleStyle') !== '') return Number(value('googleStyle'))
   const other =
@@ -488,6 +504,7 @@ const targets = formats.map((name, i) => {
 const selectedPlatforms = () => targets.flatMap((c, i) => (c.checked ? [i] : []))
 function targetCount() {
   el('styleLabel').hidden = !targets[0].checked
+  el('articleTypeLabel').hidden = !targets.some((box, i) => box.checked && isArticleFormat(i))
   const count = selectedPlatforms().length
   el('targetCount').textContent = count + ' selected'
   el('selectAll').textContent = count === formats.length ? 'Clear all' : 'Select all'
@@ -533,12 +550,15 @@ function list() {
 }
 function counter() {
   const text = value('body')
-  el('counter').textContent =
-    (text ? text.split(/\s+/).length : 0) +
-    ' words · ' +
-    text.length +
-    ' characters' +
-    (value('platform') === '0' ? ' · Target 600 to 1,000' : '')
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0
+  if (value('platform') === '0') {
+    el('counter').textContent =
+      words + ' words. ' + text.length + ' characters. Target 600 to 1,000 characters.'
+    el('counter').classList.toggle('warn', text.length > 1000)
+  } else {
+    el('counter').textContent = words + (words === 1 ? ' word' : ' words') + '. No character limit.'
+    el('counter').classList.remove('warn')
+  }
 }
 
 function render() {
@@ -549,16 +569,18 @@ function render() {
   el('all').hidden = el('backPlan').hidden = el('intentNote').hidden = !ai
   if (ai)
     el('intentNote').textContent =
-      sets[aiIndex].idea.intent + '\nSupporting text from the profile\n“' + current().evidence + '”'
+      sets[aiIndex].idea.intent + '\nSupporting text from the profile\n"' + current().evidence + '"'
   el('writer').hidden = ai || value('platform') !== '0'
   el('result').textContent = ''
   el('apply').hidden = true
   list()
   const d = current()
   fields.forEach((k) => (input(k).value = d[k]))
+  el('readerTitle').textContent = d.title || 'Ready content'
   counter()
   el('message').textContent = ''
   el('hint').textContent =
+    (d.articleType ? 'Article structure: ' + articleTypeLabel(d.articleType) + '. ' : '') +
     (Number(value('platform')) === 0
       ? 'Use the target URL for your Google button. Copy content includes the caption only. '
       : 'Copy content includes the title and draft. ') +
@@ -581,7 +603,10 @@ for (const k of fields)
       input('body').value = d.body
     }
     saveWork()
-    if (k === 'title') list()
+    if (k === 'title') {
+      list()
+      el('readerTitle').textContent = d.title || 'Ready content'
+    }
     counter()
     el('message').textContent = ''
   }
@@ -797,8 +822,46 @@ dialog.onclose = () => {
   input('apiSecret').value = ''
 }
 el('closeAI').onclick = () => dialog.close()
+function connectionDisclosure(options: ReturnType<typeof availableConnections>) {
+  const current = options[0]
+  if (!current) return 'Set up a model once in AI settings, then return here to generate.'
+  const label = connectionLabel(current, options)
+  let note =
+    current.method === 'local'
+      ? 'Using on-device AI automatically.'
+      : 'Using ' + label + ' (' + connectionAccessLabel(current) + ') automatically.'
+  if (current.method !== 'local') {
+    const u = usage(current.model || current.method, current.endpoint)
+    note += ' ' + u.requests + (u.cap ? ' of ' + u.cap : '') + ' requests today.'
+    if (u.limited) note += ' This model hit a limit today.'
+  }
+  const backups = options.slice(1)
+  if (backups.length)
+    note +=
+      ' If it reaches a quota limit or cannot finish, Fieldnote tries ' +
+      backups.map((c) => connectionLabel(c, options)).join(', then ') +
+      ' automatically.'
+  else note += ' Add another saved key in AI settings for automatic fallback.'
+  return note
+}
+function fallbackNotice(label: string, error: Error, next: string) {
+  const kind = error instanceof ModelError ? error.kind : ''
+  if (kind === 'quota' || kind === 'budget')
+    return label + ' reached a quota or rate limit. Trying ' + next + ' automatically.'
+  if (kind === 'auth') return label + ' could not use its key. Trying ' + next + ' automatically.'
+  if (kind === 'network') return label + ' could not be reached. Trying ' + next + ' automatically.'
+  if (kind === 'unavailable') return label + ' is unavailable. Trying ' + next + ' automatically.'
+  return label + ' did not finish. Trying ' + next + ' automatically.'
+}
+function friendlyGenerationError(error: unknown) {
+  if (error instanceof DraftCheckError)
+    return 'This model kept adding details missing from the site. Your work is safe. Try another saved model or generate again.'
+  if (error instanceof TypeError)
+    return 'Unable to reach this model. Check your connection or AI settings.'
+  return error instanceof Error ? error.message : 'Unable to generate content.'
+}
 function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
-  const provider = connection()
+  const options = availableConnections()
   el('setup').hidden = true
   el('aiHeading').textContent =
     job === 'caption'
@@ -806,14 +869,13 @@ function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
       : job === 'plan'
         ? 'Generate one idea'
         : 'Write selected content'
-  el('disclosure').textContent = provider
-    ? 'Using ' + provider.model + '. A failed content check may trigger one additional request.'
-    : 'Set up a model once in AI settings, then return here to generate.'
+  el('disclosure').textContent = connectionDisclosure(options)
   status.textContent = ''
-  el('sendAI').hidden = !!provider
-  el('closeAI').textContent = provider ? 'Cancel' : '×'
+  const current = options[0]
+  el('sendAI').hidden = !!current
+  el('closeAI').textContent = current ? 'Cancel' : 'x'
   dialog.showModal()
-  if (!provider) {
+  if (!current) {
     el('sendAI').textContent = 'Open AI settings'
     el('sendAI').onclick = () => {
       dialog.close()
@@ -822,26 +884,46 @@ function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
     return
   }
   const run = async () => {
-    const controller = new AbortController()
-    active = controller
-    const timer = setTimeout(() => controller.abort(), provider.method === 'local' ? 600000 : 180000)
-    let feedback = ''
-    el('closeAI').textContent = 'Cancel'
+    const list = availableConnections()
+    el('setup').hidden = true
     el('sendAI').hidden = true
-    try {
+    el('closeAI').textContent = 'Cancel'
+    status.textContent = ''
+    let notice = ''
+    const failures: { label: string; message: string }[] = []
+    for (let index = 0; index < list.length; index++) {
+      const provider = list[index]
+      const label = connectionLabel(provider, list)
+      let feedback = ''
+      let error: unknown = null
+      let done = false
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt && provider.method !== 'local') {
-          const u = usage(provider.model, provider.endpoint)
-          if (u.cap && u.requests >= u.cap)
-            throw Error(
-              'The draft needs a correction, but your local request budget is used up. Your previous drafts are saved.',
+          const u = usage(provider.model || provider.method, provider.endpoint)
+          if (u.cap && u.requests >= u.cap) {
+            error = new ModelError(
+              'The daily request budget for ' + label + ' has been used up.',
+              'budget',
             )
+            break
+          }
         }
-        status.textContent = attempt
-          ? 'Checking a corrected response…'
+        const controller = new AbortController()
+        active = controller
+        let timedOut = false
+        const timer = setTimeout(
+          () => {
+            timedOut = true
+            controller.abort()
+          },
+          provider.method === 'local' ? 600000 : 180000,
+        )
+        const progress = attempt
+          ? 'Checking a corrected response.'
           : job === 'plan'
-            ? 'Finding a new idea…'
-            : 'Writing your content…'
+            ? 'Finding a new idea.'
+            : 'Writing your content.'
+        status.textContent = (notice ? notice + ' ' : '') + progress + ' Using ' + label + '.'
         const request = feedback
           ? {
               ...task,
@@ -851,54 +933,76 @@ function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
               data: { ...(task.data as object), validationFeedback: feedback },
             }
           : task
-        let result: unknown
         try {
-          result =
+          const result =
             provider.method === 'api'
               ? decode(await execute(request, provider, controller.signal))
               : provider.method === 'local'
                 ? await onDevice(request, job, controller.signal, (s) => {
-                    if (active === controller) status.textContent = s
+                    if (active === controller)
+                      status.textContent = (notice ? notice + ' ' : '') + s + ' Using ' + label + '.'
                   })
-                : await gemini(request, job, provider.method, provider.apiKey, controller.signal)
+                : await gemini(
+                    request,
+                    job,
+                    provider.model || provider.method,
+                    provider.apiKey,
+                    controller.signal,
+                  )
+          if (!dialog.open) return
+          if (timedOut) throw new ModelError(label + ' took too long to respond.', 'network')
+          try {
+            accept(result)
+            done = true
+            error = null
+          } catch (e) {
+            if (!attempt) {
+              feedback = e instanceof Error ? e.message.slice(0, 350) : String(e)
+              error = null
+              continue
+            }
+            error = e
+          }
         } catch (e) {
-          if (!attempt && e instanceof Error && e.message.includes('invalid JSON')) {
+          if (timedOut) error = new ModelError(label + ' took too long to respond.', 'network')
+          else if (!dialog.open || (e instanceof Error && e.name === 'AbortError')) return
+          else if (!attempt && e instanceof Error && e.message.includes('invalid JSON')) {
             feedback = 'Return a complete JSON response.'
+            error = null
             continue
-          }
-          throw e
+          } else error = e
+        } finally {
+          clearTimeout(timer)
+          if (active === controller) active = undefined
         }
-        if (active !== controller || !dialog.open) return
-        controller.signal.throwIfAborted()
-        try {
-          accept(result)
-        } catch (e) {
-          if (!attempt && e instanceof Error) {
-            feedback = e.message.slice(0, 350)
-            continue
-          }
-          throw e
-        }
+        break
+      }
+      if (done) {
+        useModel(provider)
+        refreshUsage()
         dialog.close()
         return
       }
-    } catch (err) {
-      if (active !== controller || !dialog.open) return
-      status.textContent = controller.signal.aborted
-        ? 'Generation timed out. Try again later.'
-        : err instanceof TypeError
-          ? 'Unable to reach this model. Check your connection or AI settings.'
-          : err instanceof Error
-            ? err.message
-            : 'Unable to generate content.'
-      el('closeAI').textContent = '×'
+      const failure = error instanceof Error ? error : new Error('Unable to generate content.')
+      failures.push({ label, message: friendlyGenerationError(failure) })
+      if (index < list.length - 1 && fallbackAllowed(failure)) {
+        notice = fallbackNotice(label, failure, connectionLabel(list[index + 1], list))
+        continue
+      }
+      status.textContent =
+        (failures.length > 1 ? 'Tried ' + failures.map((f) => f.label).join(', then ') + '. ' : '') +
+        failures[failures.length - 1].message
+      el('closeAI').textContent = 'x'
       el('sendAI').hidden = false
       el('sendAI').textContent = 'Try again'
-      el('sendAI').onclick = run
-    } finally {
-      clearTimeout(timer)
-      if (active === controller) active = undefined
+      el('sendAI').onclick = () => {
+        void run()
+      }
+      return
     }
+  }
+  el('sendAI').onclick = () => {
+    void run()
   }
   void run()
 }
@@ -986,19 +1090,25 @@ el('ideaForm').onsubmit = (e) => {
   const platforms = selectedPlatforms()
   if (!platforms.length) return
   const style = nextStyle()
+  const articleRuns = sets.filter((s) => s.drafts.some((d) => d.articleType)).length
+  const articleType = resolveArticleType(value('articleType'), idea, articleRuns)
   const otherSets =
     sites
       .find((site) => site.profile.site === business.site)
       ?.work?.filter((w) => w.id !== workId)
       .flatMap((w) => w.sets) ?? []
   const history = [...otherSets.slice(0, 4).reverse(), ...sets]
-  ask(writeTask(business, goal, s.positioning, idea, history, platforms, style), 'packet', (raw) => {
-    const drafts = readPosts(raw, business, idea, history, platforms)
-    if (platforms.includes(0)) drafts[platforms.indexOf(0)].style = style
-    sets.push({ idea, drafts, platforms, ideaIndex })
-    input('platform').value = '0'
-    openSet(sets.length - 1)
-  })
+  ask(
+    writeTask(business, goal, s.positioning, idea, history, platforms, style, articleType),
+    'packet',
+    (raw) => {
+      const drafts = readPosts(raw, business, idea, history, platforms, articleType)
+      if (platforms.includes(0)) drafts[platforms.indexOf(0)].style = style
+      sets.push({ idea, drafts, platforms, ideaIndex })
+      input('platform').value = '0'
+      openSet(sets.length - 1)
+    },
+  )
 }
 
 function metaText(d: Draft, i: number) {
@@ -1045,24 +1155,25 @@ function platformFields(d: Draft, i: number) {
   if (i === 0 && d.style !== undefined)
     el('hint').textContent = googleStyles[d.style] + '. ' + el('hint').textContent
   if (i === 8 || i === 5)
-    el('hint').textContent =
-      'Save the target URL separately. Copy content takes only the ' + bodyLabels[i].toLowerCase() + '.'
+    el('hint').textContent +=
+      ' Save the target URL separately. Copy content takes only the ' + bodyLabels[i].toLowerCase() + '.'
   if (i === 7)
-    el('hint').textContent =
-      'Disclose AI writing assistance on Medium. Keep AI generated stories outside the Partner Program paywall.'
+    el('hint').textContent +=
+      ' Disclose AI writing assistance on Medium. Keep AI generated stories outside the Partner Program paywall.'
   if (i === 9)
-    el('hint').textContent =
-      'Build the presentation file separately. Check SlideShare upload availability before posting.'
+    el('hint').textContent +=
+      ' Build the presentation file separately. Check SlideShare upload availability before posting.'
 }
 const usageDialog = el('usageDialog') as HTMLDialogElement
 function refreshUsage() {
   const c = connection()
   el('usageButton').hidden = !c || c.method === 'local'
   if (!c || c.method === 'local') return
-  const u = usage(c.model, c.endpoint)
+  const model = c.model || c.method
+  const u = usage(model, c.endpoint)
   el('usageButton').textContent = 'AI usage · ' + u.requests + (u.cap ? ' / ' + u.cap : '')
   el('usageButton').classList.toggle('warn', u.limited || (!!u.cap && u.requests >= u.cap - 1))
-  el('usageModel').textContent = c.model
+  el('usageModel').textContent = model + ' - ' + connectionAccessLabel(c)
   el('usageText').textContent =
     u.requests +
     ' requests today. ' +
@@ -1090,7 +1201,7 @@ el('budget').onsubmit = (e) => {
   const c = connection()
   if (c)
     try {
-      setCap(c.model, c.endpoint, Number(value('cap')))
+      setCap(c.model || c.method, c.endpoint, Number(value('cap')))
       refreshUsage()
       usageDialog.close()
     } catch {

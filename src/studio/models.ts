@@ -1,4 +1,5 @@
 import { decode, promptText, type Task } from './intelligence'
+import { ModelError, geminiText } from './providers'
 import { measuredFetch } from './usage'
 import { formats } from './write'
 
@@ -39,10 +40,9 @@ function postSchema(task: Task) {
   return { ...packet, properties: { posts: array(selected, platforms.length, platforms.length) } }
 }
 // Keep keys out of URLs, prompts, saved files and custom provider settings.
-export const models = ['gemini-3.1-flash-lite', 'gemini-3.8-flash']
 export async function gemini(task: Task, job: Job, model: string, key: string, signal: AbortSignal) {
-  if (!key) throw Error('Enter your Gemini API key to generate in this tab.')
-  if (!models.includes(model)) throw Error('Choose a supported Gemini model.')
+  if (!key) throw new ModelError('Enter your Gemini API key to generate in this tab.', 'auth')
+  if (!geminiText(model)) throw new ModelError('Choose a supported Gemini model.', 'config')
   const r = await measuredFetch(
     model,
     '',
@@ -65,33 +65,50 @@ export async function gemini(task: Task, job: Job, model: string, key: string, s
   )
   if (!r.ok) {
     if (r.status === 429)
-      throw Error(
-        'Gemini reached a rate or quota limit. Wait before trying again or choose another model.',
+      throw new ModelError(
+        'Gemini reached a rate or quota limit. Fieldnote will try another saved model if one is available.',
+        'quota',
+      )
+    if (r.status === 402)
+      throw new ModelError(
+        'Gemini reached a billing or quota limit. Fieldnote will try another saved model if one is available.',
+        'quota',
       )
     if ([400, 401, 403].includes(r.status)) {
       const body = await r.json().catch(() => null)
       if (r.status === 400 && !/key|credential/i.test(body?.error?.message || ''))
-        throw Error(
+        throw new ModelError(
           'Gemini could not process this request. Check model availability and shorten unusually long business details.',
+          'invalid',
         )
-      throw Error(
+      throw new ModelError(
         'Google declined the key or project access. Check your Gemini key and API permissions.',
+        'auth',
       )
     }
     if (r.status === 404)
-      throw Error('This Gemini model is unavailable for your project. Choose another model.')
-    throw Error('Gemini returned HTTP ' + r.status + '. Try again later.')
+      throw new ModelError(
+        'This Gemini model is unavailable for your project. Fieldnote will try another saved model if one is available.',
+        'unavailable',
+      )
+    throw new ModelError('Gemini returned HTTP ' + r.status + '. Try again later.', 'server')
   }
   const data = await r.json()
   const candidate = data.candidates?.[0]
   if (data.promptFeedback?.blockReason || candidate?.finishReason === 'SAFETY')
-    throw Error('Gemini blocked this request. Review your business details and try again.')
+    throw new ModelError(
+      'Gemini blocked this request. Review your business details and try again.',
+      'blocked',
+    )
   const answer = candidate?.content?.parts
     ?.filter((p: { thought?: boolean }) => !p.thought)
     .map((p: { text?: string }) => p.text || '')
     .join('')
   if (!answer || candidate?.finishReason === 'MAX_TOKENS')
-    throw Error('Gemini could not finish the response. Shorten your details or choose another model.')
+    throw new ModelError(
+      'Gemini could not finish the response. Shorten your details or try another saved model.',
+      'invalid',
+    )
   return decode(answer)
 }
 
@@ -124,7 +141,10 @@ export async function onDevice(
 ) {
   const model = browserModel()
   if (!model || !(await installed()))
-    throw Error('No installed browser model is available. Choose Gemini instead.')
+    throw new ModelError(
+      'No installed browser model is available. Choose another saved model.',
+      'unavailable',
+    )
   async function run(prompt: string, schema: object) {
     signal.throwIfAborted()
     const session = await model!.create({ signal })

@@ -3,6 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Fieldnote is a portable SEO content studio that turns a website or business profile into content ideas and drafts for Google Business Profile, Blogger, Medium, Substack and more, with saved AI keys, automatic model fallback and offline writing."
+    />
+    <meta name="application-name" content="Fieldnote" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#165844" />
+    <meta property="og:title" content="Fieldnote | SEO content studio" />
+    <meta
+      property="og:description"
+      content="Turn a website or business profile into multi-platform content ideas and drafts with saved AI keys and automatic model fallback."
+    />
     <title>Fieldnote | SEO content studio</title>
   </head>
   <body>
@@ -215,6 +227,9 @@
                     <option value="">Rotate automatically</option>
                   </select></label
                 >
+                <label id="articleTypeLabel"
+                  >Article type for Blogger and Medium<select id="articleType"></select></label
+                >
                 <button type="button" class="link" id="selectAll">Select all</button>
                 <small id="targetCount"></small>
               </fieldset>
@@ -265,27 +280,45 @@
         </div>
         <div id="setup">
           <div id="savedConnections" hidden>
-            <label>Saved connections<select id="savedModel"></select></label
-            ><button type="button" id="removeModel">Remove connection</button>
-          </div>
-          <label
-            >AI model<select id="method">
-              <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
-              <option value="api">Custom Chat Completions provider</option>
-            </select></label
-          >
-          <div id="apiFields" hidden>
-            <label>HTTPS endpoint<input type="url" id="apiUrl" autocomplete="off" /></label
-            ><label>Model<input id="apiModel" /></label>
+            <label>Saved keys and models<select id="savedModel"></select></label>
+            <div class="actions">
+              <button type="button" id="addModel">Add key or model</button>
+              <button type="button" id="removeModel">Remove connection</button>
+            </div>
           </div>
           <div id="keyFields">
             <label>API key<input type="password" id="apiSecret" autocomplete="off" /></label>
+            <small id="providerDetect" role="status"></small>
+            <div id="modelList">
+              <small
+                >Enter your key to load models. Free and paid labels come from the provider list or
+                the model family. Check the provider's pricing before you generate.</small
+              >
+              <label>Available models<select id="availableModel"></select></label>
+              <button type="button" id="refreshModels">Refresh models</button>
+              <small id="modelStatus" role="status"></small>
+              <small id="modelAccess" role="status"></small>
+            </div>
             <label class="check"><input id="remember" type="checkbox" />Remember on this browser</label>
             <small
               >Only select this on a trusted device. Saved keys are readable by anyone with access to
               this browser profile. Leave it off for this tab only.</small
             >
+          </div>
+          <label
+            >AI provider <small>Detected from the key when possible</small
+            ><select id="method">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="groq">Groq</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="api">Custom provider (Chat Completions)</option>
+            </select></label
+          >
+          <div id="apiFields" hidden>
+            <label>HTTPS endpoint<input type="url" id="apiUrl" autocomplete="off" /></label
+            ><label>Model<input id="apiModel" /></label>
           </div>
           <p id="providerNote"></p>
         </div>
@@ -303,30 +336,43 @@
           ><button id="nextIdea" hidden>↻ New idea</button>
         </div>
         <div class="desk">
-          <aside>
-            <h3 id="count"></h3>
-            <div id="ideas"></div>
+          <aside class="brief-panel">
+            <div class="ideas-panel">
+              <h3 id="count"></h3>
+              <div id="ideas"></div>
+            </div>
+            <div class="brief-fields">
+              <div class="brief-head">
+                <span class="eyebrow">Brief</span>
+                <small>Platform and planning details</small>
+              </div>
+              <div class="actions plan-nav">
+                <button id="previous">← Previous idea</button><button id="vary">↻ New idea</button>
+              </div>
+              <p id="intentNote" hidden></p>
+              <label>Platform<select id="platform"></select></label>
+              <label>Title<textarea id="title" rows="2"></textarea></label>
+              <label>Primary keyword<input id="keyword" /></label>
+              <label>Supporting keywords<textarea rows="2" id="secondary"></textarea></label>
+              <label>Angle<input id="angle" /></label>
+              <label>Context<textarea rows="2" id="context"></textarea></label>
+              <label>Target page<input type="url" id="url" /></label>
+            </div>
           </aside>
-          <article>
-            <div class="actions">
-              <label>Platform<select id="platform"></select></label
-              ><button id="previous">Previous idea</button><button id="vary">↻ New idea</button>
+          <article class="reader">
+            <div class="reader-head">
+              <div>
+                <span class="reader-kicker">Ready content</span>
+                <h3 id="readerTitle">Ready content</h3>
+              </div>
+              <small id="counter"></small>
             </div>
-            <p id="intentNote" hidden></p>
-            <label>Title<textarea id="title" rows="2"></textarea></label>
-            <div class="grid">
-              <label>Primary keyword<input id="keyword" /></label
-              ><label>Supporting keywords<textarea rows="2" id="secondary"></textarea></label>
+            <div class="body-field">
+              <label for="body" id="bodyLabel">Draft</label>
+              <textarea id="body" rows="20"></textarea>
             </div>
-            <label>Angle<input id="angle" /></label
-            ><label>Context<textarea rows="2" id="context"></textarea></label>
-            <label>Target page<input type="url" id="url" /></label>
-            <div id="platformFields"></div>
-            <label
-              ><span id="bodyLabel">Draft</span> <small id="counter"></small
-              ><textarea id="body" rows="9"></textarea>
-            </label>
             <small id="hint"></small>
+            <div id="platformFields"></div>
             <details id="writer">
               <summary>Optional AI caption writer</summary>
               <p>Review a new caption before replacing your draft.</p>

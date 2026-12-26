@@ -4,6 +4,7 @@ export { formats }
 export type Draft = Metadata & {
   legacyName?: string
   style?: number
+  articleType?: string
   evidence?: string
   title: string
   keyword: string

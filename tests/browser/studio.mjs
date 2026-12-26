@@ -22,6 +22,8 @@ try {
   page.on('dialog', (d) => d.accept())
   await page.addInitScript(() => {
     window.calls = []
+    window.generationCalls = []
+    window.limitModel = null
     Object.defineProperty(window, 'LanguageModel', { value: undefined, configurable: true })
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -32,6 +34,20 @@ try {
     })
     window.fetch = async (url, opts) => {
       window.calls.push(url)
+      if (url.startsWith('https://generativelanguage.googleapis.com/v1beta/models?')) {
+        const key = opts.headers['x-goog-api-key']
+        if (!['fixture-only', 'fixture-backup'].includes(key)) return Response.json({}, { status: 403 })
+        return Response.json({
+          models: ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-new-text', 'gemini-image'].map(
+            (id) => ({ name: 'models/' + id, supportedGenerationMethods: ['generateContent'] }),
+          ),
+        })
+      }
+      if (
+        url === 'https://api.openai.com/v1/models' &&
+        opts.headers.Authorization === 'Bearer test-only'
+      )
+        return Response.json({ data: [{ id: 'gpt-example' }, { id: 'text-embedding-test' }] })
       if (url.includes('loom.example')) {
         const html = url.endsWith('/kits')
           ? '<title>Weaving kits</title><meta name="description" content="Each weaving kit includes yarn and a wooden frame.">'
@@ -40,13 +56,18 @@ try {
       }
       if (url.includes('blocked.example')) throw Error('offline')
       if (url.startsWith('https://generativelanguage.googleapis.com/')) {
+        const keyUsed = opts.headers['x-goog-api-key']
+        const modelName = (url.match(/\/models\/([^:]+):/) || [])[1] || ''
+        window.generationCalls.push({ model: modelName, key: keyUsed })
+        window.validKey =
+          ['fixture-only', 'fixture-backup'].includes(keyUsed) &&
+          !opts.body.includes(keyUsed) &&
+          !url.includes(keyUsed)
+        if (!window.validKey) return Response.json({}, { status: 403 })
+        if (window.limitModel && modelName === window.limitModel)
+          return Response.json({ error: { message: 'quota reached' } }, { status: 429 })
         const req = JSON.parse(opts.body)
         window.lastTask = JSON.parse(req.contents[0].parts[0].text)
-        window.validKey =
-          opts.headers['x-goog-api-key'] === 'fixture-only' &&
-          !opts.body.includes('fixture-only') &&
-          !url.includes('fixture-only')
-        if (!window.validKey) return Response.json({}, { status: 403 })
         if (!req.generationConfig.responseJsonSchema) throw Error('Missing schema')
         const requested = window.lastTask.platforms
         const output = requested
@@ -162,7 +183,18 @@ try {
   assert.equal(await page.locator('#ideas button').count(), 1)
   await click('#writer summary')
   await click('#session')
+  await $('#method').selectOption('openai')
+  assert.equal(await $('#apiUrl').isVisible(), false)
+  await $('#apiSecret').fill('test-only')
+  await page.waitForFunction(() => document.querySelector('#availableModel').value === 'gpt-example')
+  await click('#sendAI')
+  await click('#session')
+  assert.equal(await val('#method'), 'openai')
+  assert.equal(await val('#availableModel'), 'gpt-example')
+  await click('#removeModel')
   await $('#method').selectOption('api')
+  assert.equal(await $('#apiUrl').isVisible(), true)
+  assert.equal(await val('#apiSecret'), '')
   await $('#apiUrl').fill('https://provider.example/completions')
   await $('#apiModel').fill('fiction')
   await $('#apiSecret').fill('test-only')
@@ -222,7 +254,18 @@ try {
   await $('#goal').fill('Help a newcomer decide')
   await click('#session')
   await snap('gemini')
+  await $('#apiSecret').fill('wrong-key')
+  await page.getByText(/permission to list models/).waitFor()
   await $('#apiSecret').fill('fixture-only')
+  await $('#availableModel').selectOption('gemini-3.1-flash-lite')
+  assert.equal(await page.locator('#availableModel option').count(), 4)
+  const modelChoices = await page.locator('#availableModel option').allTextContents()
+  assert(modelChoices.some((text) => text.includes('gemini-3.1-flash-lite - Free tier')))
+  assert(modelChoices.some((text) => text.includes('gemini-3.8-flash - Free tier')))
+  assert(modelChoices.some((text) => text.includes('gemini-new-text - Paid')))
+  assert.match(await $('#modelStatus').innerText(), /3 text models found\. 2 free, 1 paid\./)
+  assert.match(await $('#modelAccess').innerText(), /Free tier/)
+  await snap('models')
   await $('#remember').check()
   await click('#sendAI')
   await click('#planAI')
@@ -241,7 +284,24 @@ try {
   await mobile()
   await snap('strategy-mobile')
   await click('#session')
-  await $('#method').selectOption('gemini-3.8-flash')
+  const savedChoices = await page.locator('#savedModel option').allTextContents()
+  assert(
+    savedChoices.some(
+      (text) =>
+        text.startsWith('Active:') &&
+        text.includes('gemini-3.1-flash-lite') &&
+        text.includes('Free tier'),
+    ),
+  )
+  await click('#addModel')
+  await $('#apiSecret').fill('fixture-backup')
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('#availableModel option')].some(
+      (option) => option.value === 'gemini-3.8-flash',
+    ),
+  )
+  await $('#remember').check()
+  await $('#availableModel').selectOption('gemini-3.8-flash')
   await click('#sendAI')
   await page.locator('#targetList input').first().uncheck()
   assert(await $('#writeSelected').isDisabled())
@@ -249,11 +309,18 @@ try {
   await page.evaluate(
     () => (window.sample.posts[5].title = 'A beginner-friendly choice: clay and firing'),
   )
+  await page.evaluate(() => (window.limitModel = 'gemini-3.8-flash'))
   const before = await page.evaluate(() => window.calls.length)
   await click('#writeSelected')
   await $('#workspace').waitFor()
-  assert.equal(await page.evaluate(() => window.calls.length), before + 1)
-  assert.match(await page.evaluate(() => window.calls.at(-1)), /gemini-3.8-flash:generateContent$/)
+  assert.equal(await page.evaluate(() => window.calls.length), before + 2)
+  const fallbackCalls = await page.evaluate(() => window.generationCalls.slice(-2))
+  assert.deepEqual(fallbackCalls, [
+    { model: 'gemini-3.8-flash', key: 'fixture-backup' },
+    { model: 'gemini-3.1-flash-lite', key: 'fixture-only' },
+  ])
+  assert.match(await page.evaluate(() => window.calls.at(-1)), /gemini-3\.1-flash-lite:generateContent$/)
+  await page.evaluate(() => (window.limitModel = null))
   assert.equal(
     await page.evaluate(() => window.lastTask.idea.intent),
     'Coordinate collection with a trip',
@@ -262,6 +329,34 @@ try {
   assert.equal(await val('#title'), 'A beginner friendly choice, clay and firing.')
   assert.equal(await val('#platform'), '5')
   assert.equal(await page.locator('#platform option').count(), 1)
+  await page.setViewportSize({ width: 1360, height: 910 })
+  const layout = await page.evaluate(() => {
+    const brief = document.querySelector('.brief-panel')?.getBoundingClientRect()
+    const reader = document.querySelector('.reader')?.getBoundingClientRect()
+    const inside = (selector, parent) =>
+      !!document.querySelector(parent)?.contains(document.querySelector(selector))
+    return {
+      briefWidth: brief?.width || 0,
+      readerWidth: reader?.width || 0,
+      fieldsInBrief: [
+        '#platform',
+        '#title',
+        '#keyword',
+        '#secondary',
+        '#angle',
+        '#context',
+        '#url',
+      ].every((selector) => inside(selector, '.brief-panel')),
+      bodyInReader: inside('#body', '.reader'),
+      readerTitle: document.querySelector('#readerTitle')?.textContent,
+    }
+  })
+  assert(layout.fieldsInBrief)
+  assert(layout.bodyInReader)
+  assert(layout.readerWidth > layout.briefWidth)
+  assert.equal(layout.readerTitle, 'A beginner friendly choice, clay and firing.')
+  assert.match(await $('#counter').innerText(), /No character limit/)
+  await snap('workspace')
   await mobile()
   assert.match(await $('#platformFields').innerText(), /Bookmark tags/)
   await $('#platformFields textarea').fill('clay, pottery')
@@ -301,16 +396,35 @@ try {
   await page.locator('#targetList input').nth(5).uncheck()
   await page.locator('#targetList input').nth(1).check()
   await page.locator('#targetList input').nth(3).check()
+  await page.evaluate(
+    () =>
+      (window.sample.posts[1].body +=
+        ' These sessions offer space to experiment. Claim our exclusive offer today.'),
+  )
+  const countBeforeBlog = await page.evaluate(() => window.calls.length)
   await click('#writeSelected')
   await $('#workspace').waitFor()
+  assert.equal(await page.evaluate(() => window.calls.length), countBeforeBlog + 1)
+  assert.match(await val('#body'), /offer space to experiment/)
+  assert.doesNotMatch(await val('#body'), /exclusive offer/)
   assert.equal(await page.locator('#platform option').count(), 2)
   assert.equal(await val('#platform'), '1')
+  assert.match(
+    await page.evaluate(() => window.lastTask.platforms[0].articleTypeLabel),
+    /Informational guide/,
+  )
+  assert.match(await $('#hint').innerText(), /Article structure: Informational guide/)
   await $('#platform').selectOption('3')
   assert.equal(await val('#body'), fixture.posts[3].body)
   assert.match(await $('#platformFields').innerText(), /Email subtitle/)
   await click('#backPlan')
   for (const i of [1, 3]) await page.locator('#targetList input').nth(i).uncheck()
   for (const i of [0, 7, 8, 9, 10]) await page.locator('#targetList input').nth(i).check()
+  assert.equal(await $('#articleTypeLabel').isVisible(), true)
+  const articleChoices = await page.locator('#articleType option').allTextContents()
+  assert(articleChoices.includes('Listicle'))
+  assert(articleChoices.includes('How-to guide'))
+  await $('#articleType').selectOption('informational')
   await $('#googleStyle').selectOption('2')
   await click('#writeSelected')
   await $('#workspace').waitFor()
@@ -319,6 +433,8 @@ try {
   assert.match(await $('#counter').innerText(), /Target 600/)
   await $('#platform').selectOption('7')
   assert.match(await $('#platformFields').innerText(), /Topics/)
+  assert.match(await $('#hint').innerText(), /Article structure: Informational guide/)
+  assert.match(await $('#counter').innerText(), /No character limit/)
   await $('#platform').selectOption('8')
   await click('#copy')
   assert.equal(await page.evaluate(() => window.copied), fixture.posts[8].body)
@@ -359,10 +475,19 @@ try {
   assert.equal(await val('#body'), 'My personal edit')
   assert.deepEqual(await page.evaluate(() => window.calls), [])
   await click('#session')
-  assert.equal(await val('#apiSecret'), 'fixture-only')
-  assert.equal(await val('#method'), 'gemini-3.8-flash')
+  const endChoices = await page.locator('#savedModel option').allTextContents()
+  assert(
+    endChoices.some(
+      (text) =>
+        text.startsWith('Active:') && text.includes('gemini-3.8-flash') && text.includes('Free tier'),
+    ),
+  )
+  assert(endChoices.some((text) => text.startsWith('Backup:') && text.includes('gemini-3.1-flash-lite')))
+  assert.equal(await val('#apiSecret'), 'fixture-backup')
+  assert.equal(await val('#availableModel'), 'gemini-3.8-flash')
   await click('#removeModel')
-  assert.equal(await val('#method'), 'gemini-3.1-flash-lite')
+  assert.equal(await val('#apiSecret'), 'fixture-only')
+  assert.equal(await val('#availableModel'), 'gemini-3.1-flash-lite')
   await click('#removeModel')
   assert.equal(await val('#apiSecret'), '')
   await click('#closeAI')
@@ -377,6 +502,12 @@ try {
     await page.evaluate(() => window.calls.some((x) => x.includes('external.example'))),
     false,
   )
+  await click('#session')
+  await $('#apiSecret').fill('gsk_' + 'a'.repeat(30))
+  assert.equal(await val('#method'), 'groq')
+  assert.match(await $('#providerDetect').innerText(), /Detected Groq/)
+  assert.match(await $('#providerNote').innerText(), /free tier/i)
+  await click('#closeAI')
   assert.deepEqual(errors, [])
   console.log('Studio browser checks passed')
 } finally {

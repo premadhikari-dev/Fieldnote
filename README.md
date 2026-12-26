@@ -1,6 +1,15 @@
 # Fieldnote
 
-Fieldnote turns a public website or a manually entered business profile into content ideas and drafts. Review the suggested audience and search intent, choose the platforms you need, then edit and copy the results. Saved sites keep their own history in your browser.
+**Fieldnote** is a portable, offline-first SEO content studio. It turns a public website or a manually entered business profile into content ideas and platform-specific drafts, then lets you edit and copy them without a backend or automatic publishing.
+
+It runs as one HTML file and keeps saved sites, drafts, AI connections and usage history in the browser.
+
+- **Multi-platform drafting**: Google Business Profile, Blogger, Medium, Substack, LinkedIn, Community post, Directory listing, Flipboard, Diigo, Tumblr and SlideShare.
+- **Saved AI connections**: store multiple API keys and models, with free and paid labels, automatic provider detection and automatic quota fallback to the next saved model.
+- **Proper articles**: choose automatic, informational guide, listicle, how-to, comparison or question-and-answer structures for Blogger and Medium. Only Google Business Profile has a character limit.
+- **Focused editor**: planning fields stay in the side brief while the ready content opens in a larger window.
+- **Offline writing**: generate pattern-based drafts without a provider, or connect Google Gemini, OpenAI, Groq, OpenRouter, DeepSeek or a custom Chat Completions endpoint.
+- **Portable build**: one share HTML file and one owner HTML file with no server, database or account system.
 
 [Read the user guide](docs/USER-GUIDE.md) · [See verification coverage](docs/TEST-RESULTS.md)
 
@@ -33,4 +42,4 @@ Run `npm run verify` for type checking, unit tests, both portable builds and the
 
 ## Data and privacy
 
-Manual profiles and offline drafts work without a provider. Website analysis sends public URLs to external readers. Online generation sends business context to the chosen provider. Remembered keys are stored unencrypted in the browser, so use this option only on a trusted device. Export important drafts before clearing browser storage. Fieldnote does not publish posts automatically.
+Manual profiles and offline drafts work without a provider. Website analysis sends public URLs to external readers. Online generation sends business context to the active provider and, if that model fails mid-request, to the next saved provider automatically. Free and paid model labels are guidance from provider list data or model families. Remembered keys are stored unencrypted in the browser, so use this option only on a trusted device. Export important drafts before clearing browser storage. Fieldnote does not publish posts automatically.

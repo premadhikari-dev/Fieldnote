@@ -1,5 +1,6 @@
 import { expect, it, vi, afterEach } from 'vitest'
-import { gemini, installed, onDevice, models } from '../../src/studio/models'
+import { gemini, installed, onDevice } from '../../src/studio/models'
+import { ModelError, fallbackAllowed } from '../../src/studio/providers'
 import { planTask, writeTask } from '../../src/studio/intelligence'
 import fixture from '../studio-fixture.json'
 const business = {
@@ -46,6 +47,13 @@ it('keeps Gemini requests on approved models and does not retry quota errors', a
   const fetch = vi.fn(async () => new Response(null, { status: 429 }))
   vi.stubGlobal('fetch', fetch)
   await expect(gemini(plan, 'plan', 'unknown', 'private-test', signal)).rejects.toThrow(/supported/)
-  await expect(gemini(plan, 'plan', models[0], 'private-test', signal)).rejects.toThrow(/quota/)
-  expect(fetch).toHaveBeenCalledTimes(1)
+  await expect(gemini(plan, 'plan', 'gemini-new-model', 'private-test', signal)).rejects.toThrow(/quota/)
+  try {
+    await gemini(plan, 'plan', 'gemini-new-model', 'private-test', signal)
+  } catch (error) {
+    expect(error).toBeInstanceOf(ModelError)
+    expect((error as ModelError).kind).toBe('quota')
+    expect(fallbackAllowed(error)).toBe(true)
+  }
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
