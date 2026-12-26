@@ -39,10 +39,27 @@ function postSchema(task: Task) {
   }
   return { ...packet, properties: { posts: array(selected, platforms.length, platforms.length) } }
 }
+export function fastThinkingConfig(model: string, job: Job): Record<string, unknown> | undefined {
+  if (job !== 'plan' && job !== 'caption') return undefined
+  const id = model.toLowerCase()
+  if (/^gemini-2\.5-(?:flash|flash-lite)(?:-|$)/.test(id)) return { thinkingBudget: 0 }
+  if (/^gemini-(?:3|4)(?:[.-]|$)/.test(id)) {
+    if (/flash-lite/.test(id)) return undefined
+    return { thinkingLevel: 'low' }
+  }
+  if (/-latest$/.test(id) && !/flash-lite-latest$/.test(id)) return { thinkingLevel: 'low' }
+  return undefined
+}
 // Keep keys out of URLs, prompts, saved files and custom provider settings.
 export async function gemini(task: Task, job: Job, model: string, key: string, signal: AbortSignal) {
   if (!key) throw new ModelError('Enter your Gemini API key to generate in this tab.', 'auth')
   if (!geminiText(model)) throw new ModelError('Choose a supported Gemini model.', 'config')
+  const generationConfig: Record<string, unknown> = {
+    responseMimeType: 'application/json',
+    responseJsonSchema: job === 'packet' ? postSchema(task) : schemas[job],
+  }
+  const thinking = fastThinkingConfig(model, job)
+  if (thinking) generationConfig.thinkingConfig = thinking
   const r = await measuredFetch(
     model,
     '',
@@ -56,10 +73,7 @@ export async function gemini(task: Task, job: Job, model: string, key: string, s
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: task.system }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify(task.data) }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: job === 'packet' ? postSchema(task) : schemas[job],
-        },
+        generationConfig,
       }),
     },
   )

@@ -1,5 +1,5 @@
 import { expect, it, vi, afterEach } from 'vitest'
-import { gemini, installed, onDevice } from '../../src/studio/models'
+import { fastThinkingConfig, gemini, installed, onDevice } from '../../src/studio/models'
 import { ModelError, fallbackAllowed } from '../../src/studio/providers'
 import { planTask, writeTask } from '../../src/studio/intelligence'
 import fixture from '../studio-fixture.json'
@@ -56,4 +56,28 @@ it('keeps Gemini requests on approved models and does not retry quota errors', a
     expect(fallbackAllowed(error)).toBe(true)
   }
   expect(fetch).toHaveBeenCalledTimes(2)
+})
+it('requests fast thinking settings for ideas and captions', async () => {
+  expect(fastThinkingConfig('gemini-flash-latest', 'plan')).toEqual({ thinkingLevel: 'low' })
+  expect(fastThinkingConfig('gemini-3.8-flash', 'caption')).toEqual({ thinkingLevel: 'low' })
+  expect(fastThinkingConfig('gemini-2.5-flash', 'plan')).toEqual({ thinkingBudget: 0 })
+  expect(fastThinkingConfig('gemini-2.5-flash-lite', 'caption')).toEqual({ thinkingBudget: 0 })
+  expect(fastThinkingConfig('gemini-3.1-flash-lite', 'plan')).toBeUndefined()
+  expect(fastThinkingConfig('gemini-2.5-pro', 'plan')).toBeUndefined()
+  expect(fastThinkingConfig('gemini-flash-latest', 'packet')).toBeUndefined()
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 429 }))
+  vi.stubGlobal('fetch', fetch)
+  await expect(gemini(plan, 'plan', 'gemini-flash-latest', 'private-test', signal)).rejects.toThrow(
+    /quota/,
+  )
+  const bodyAt = (index: number) =>
+    JSON.parse(String(fetch.mock.calls[index]?.[1]?.body)).generationConfig
+  expect(bodyAt(0).thinkingConfig).toEqual({ thinkingLevel: 'low' })
+  await expect(gemini(plan, 'plan', 'gemini-2.5-flash', 'private-test', signal)).rejects.toThrow(/quota/)
+  expect(bodyAt(1).thinkingConfig).toEqual({ thinkingBudget: 0 })
+  const write = writeTask(business, '', '', fixture.plan.ideas[0], [], [0])
+  await expect(gemini(write, 'packet', 'gemini-flash-latest', 'private-test', signal)).rejects.toThrow(
+    /quota/,
+  )
+  expect(bodyAt(2).thinkingConfig).toBeUndefined()
 })

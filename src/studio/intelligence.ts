@@ -88,6 +88,15 @@ const rules = [
   'Avoid promotional language, unverified special offers and pricing in every field. Never invent business facts, availability, credentials, results, discounts, locations, prices, statistics or testimonials. Never claim measured demand or search volume. Do not output phone numbers or links. Use no placeholder text.',
   'For evidence copy a short exact continuous quotation of 4 to 280 characters from notes, the selected topic name or its detail. Use it to ground the idea, not as copy to reproduce.',
 ].join(' ')
+function clip(value: string, max: number) {
+  const text = String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
+  const word = cut.lastIndexOf(' ')
+  return (word > max * 0.55 ? cut.slice(0, word) : cut).trim()
+}
 export function planTask(b: Business, goal: string, previous: Idea[]): Task {
   return {
     system:
@@ -100,7 +109,17 @@ export function planTask(b: Business, goal: string, previous: Idea[]): Task {
         'Return {positioning:string,gaps:string[],ideas:[{topic:number,title:string,customer:string,need:string,query:string,intent:string,angle:string,context:string,evidence:string}]}. Keep each string under 350 characters and titles under 155.',
       ].join(' '),
     data: {
-      business: { ...b, topics: b.topics.map((t, index) => ({ ...t, index })) },
+      business: {
+        name: b.name,
+        area: b.area,
+        audience: b.audience,
+        notes: clip(b.notes, 1400),
+        topics: b.topics.map((t, index) => ({
+          index,
+          name: t.name,
+          detail: clip(t.detail, 260),
+        })),
+      },
       goal,
       previous: previous.map(({ title, query, need }) => ({ title, query, need })),
     },
