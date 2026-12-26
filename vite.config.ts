@@ -1,10 +1,7 @@
 import { defineConfig } from 'vite'
-import { resolve } from 'node:path'
-export default defineConfig(({ mode }) => ({
-  resolve: {
-    alias: {
-      '@catalog': resolve(mode === 'owner' ? 'private/catalog.json' : 'resources/demo/catalog.json'),
-    },
+export default defineConfig({
+  server: {
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/private/**'] },
   },
   build: {
     target: 'es2022',
@@ -13,4 +10,4 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: false,
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
-}))
+})

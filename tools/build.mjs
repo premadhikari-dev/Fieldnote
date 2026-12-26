@@ -11,7 +11,7 @@ const { output } = await build({
 const js = output.filter((x) => x.type === 'chunk')
 if (js.length !== 1) throw Error('Expected one portable script')
 const asset = (ext) => output.find((x) => x.fileName.endsWith(ext)).source
-const license = readFileSync('node_modules/fflate/LICENSE', 'utf8')
+const license = readFileSync('node_modules/zod/LICENSE', 'utf8')
 const page = asset('.html')
   .replace(/<script [^>]*src=[^>]+><\/script>/, '')
   .replace(/<link [^>]*\.css"[^>]*>/, () => '<style>' + asset('.css') + '</style>')
@@ -25,7 +25,7 @@ const page = asset('.html')
       '</script></body>',
   )
 if (!page.includes('<style>') || /<script [^>]*src=/.test(page)) throw Error('Unbundled release')
-if (!owner) {
+{
   const forbidden = ['canva.com/', 'share.google/']
   if (existsSync('private/catalog.json')) {
     const catalog = JSON.parse(readFileSync('private/catalog.json', 'utf8'))

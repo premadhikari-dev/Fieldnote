@@ -1,53 +1,12 @@
-# Planner verification
+# Fieldnote verification
 
-**Passed on this Windows computer** with Node 24.22.3, Chrome 159.0.8154.113, Edge 159.0.4402.78 and desktop Excel 16.0. All spreadsheet edits were to temporary files in the test directory. Original HTML and both supplied workbooks retained their original SHA-256 digests.
+Run `npm run verify` from the project root with Node.js 24 and Chrome or Edge.
 
-The Phase 1 standalone test suite has eight tests. Three additional owner regression tests require the private catalog and original HTML.
+| Check | Result |
+| --- | --- |
+| TypeScript | Passed |
+| Unit tests | 26 passed across four suites |
+| Portable HTML | Share and owner builds passed |
+| Chrome | Desktop and narrow screen workflows passed |
 
-## Planning update - December 26, 2026
-
-Planning and continuation documents were added for Phase 4, the weekly multi-platform content workspace for Blogger, Medium, Substack, SlideShare, Flipboard and bookmarking sites. No runtime source, build output, workbook behavior or test code changed in this planning update. The verification below remains the Phase 3 result. Phase 4 is planned only and has not been implemented or verified.
-
-## Phase 3 update - photos, policy checks and export
-
-- `npm run check` passed and `npm test` passed 56 tests across 5 files: the 11 Phase 1 tests, 24 Phase 2 tests and 21 Phase 3 tests. The Phase 3 tests cover photo file type, size and dimension checks, rights and visual review requirements, strict-mode exclusions for stock, synthetic, heavily altered and contact-bearing images, non-strict review notes, matching and tag parsing, four-item shot lists from the visual brief and approved facts, crop clamping and rectangle math for each aspect, safe export filenames, approved image selection, concept prompt guardrails, inline image response parsing, and photo and visual backup round trips plus rejection of unsafe or mismatched records.
-- `npm run phase3` passed in Chrome against the shareable build with networking disabled. It covered the empty photo state and shot list, clear rejection of an unsupported file and an over-5 MB upload, local PNG upload with original bytes, MIME, dimensions and size preserved, rights, review and visual flags, tags and notes, contact and composition warnings, logo upload and removal, 4:3 crop controls, decoded JPG and PNG exports at 1200 x 900 with file checks, approval, reopen, crop invalidation, a second upload and **Change photo** reselection with both originals kept, photo status on the row, saved plan card, drawer and start view, `post.json` including the approved exported image filename only when an original image was approved, Excel prefill from the approved exported image, concept mode closed and off by default, a dismissed confirmation making no request, mocked concept generation after explicit confirmation, synthetic labeling, strict-mode blocking, non-strict export and approval, exclusion of concept assets from `post.json` and Excel prefill, backup and restore of photos and visuals, reload persistence, a 390px mobile layout check and a rendered-text scan with no em dashes or semicolons. No real web requests or page errors occurred. The concept endpoint was mocked, not tested against a live image provider.
-- `npm run browser`, `npm run phase2`, `npm run recovery` and `npm run excel` still passed after the Phase 3 changes. The two private reference workbook fixtures referenced by `private/tests.json` were not present at their expected paths during this rerun, so private reference checks were skipped as in Phase 2.
-- Phase 3 scope limits: photo originals and logos are stored as browser data and may exceed the browser storage quota, in which case the session warns that changes are session-only and the user can back up plans. Google approval is never promised. No Google Business Profile publishing, Canva design editing, backend or live provider request was added.
-
-## Phase 2 update - Verified facts and captions · Verified facts and captions
-
-- `npm run check` passed and `npm test` passed 35 tests across 4 files: the 11 Phase 1 tests plus 24 Phase 2 tests for fact seeding and expiry, deterministic captions, evidence checks, policy checks, variation checks, AI schema and evidence validation, and backup compatibility for facts and drafts.
-- `npm run phase2` passed in Chrome against the shareable build with networking disabled and local fetch mocks for the website reader and AI provider. It covered website analysis from **Start a plan**, pending facts from the review, correcting, rejecting and approving facts, manual facts, caption generation for all eight website-plan posts, variations, manual edits caught by policy checks, approval lock, copy and `caption.txt`/`post.json` downloads, the facts shortcut returning to the editor, Excel prefill from an approved draft, a saved workbook copy and reopen with one published record, clearing browser storage and restoring facts and drafts from a plan backup, and the optional AI writer. AI stayed idle until **Generate with AI** was chosen. Valid mocked output passed evidence checks. Invalid JSON, a fabricated fact ID with an unverified price and a provider failure each fell back to the template writer. No real web requests or page errors occurred.
-- `npm run browser` passed the shareable start view, posting sheet, history, plan switching, manual and website profile flows, backup and reload checks with zero web requests. The two private reference workbook fixtures referenced by `private/tests.json` were not present at their expected paths during this rerun, so the owner reference branch was skipped. The earlier Phase 1 run covered it while those files were present.
-- `npm run excel` and `npm run recovery` passed with generated compact, keyword and legacy demo workbooks. Private reference workbook cases were skipped for the same missing files. The recovery run also confirmed the earlier history, interrupted save and website fixture flows still work after Phase 2.
-- Screenshot checks covered the facts workspace and caption editor at desktop and 390px mobile widths. All styles keep text at 10px or larger. Rendered text in the start view, posting sheet, facts workspace and caption editor (including expanded revisions and AI panel) was scanned for em dashes and semicolons with no matches.
-- Phase 2 scope limits at that stage: template captions and checks were implemented. Photo matching, crop controls, **Change photo**, image export and publishing were not implemented yet and were delivered in Phase 3. AI provider requests were mocked, not tested against a live provider.
-
-## Planner and portability
-
-- TypeScript strict checks and all eleven Vitest tests passed. Existing JavaScript UI and site-reader code is regression-tested separately.
-- Compared six profiles, five brands, 48 starter briefs, the 129-entry catalog and 576 generated briefs for 2027 against the original HTML. Monthly post objects matched, including dates, keywords, CTAs and seasonal choices. Preserved the rolling June 2027 crossover. Confirmed rollover and used-post protection during renewal.
-- Chrome launched the two built HTML files from disk in clean browser contexts with networking disabled. Both opened on the **Start a plan** view without web requests. Tested inline validation for empty and incomplete website addresses, website analysis submitted from the start form against a local fetch fixture, review and monthly generation, the automatic switch to **Posting sheet**, saved plan cards and plan switching from both views, profile, week, day, intent, variation and status filters, search, detail drawer, copy action, filtered CSV, reset, renewal, new month generation, manual profile creation, backup from the sheet, restore, reload and return to the last plan. The copy control reported success. Clipboard contents were not read.
-- Screenshot checks covered the start view, the posting sheet and the history dialog at desktop, tablet and mobile widths. The compact guide stays collapsed until opened, and typing in the start field dismisses the inline error.
-- The shareable release showed eight fictional briefs. A check against 195 private names, domains, phone numbers and titles found zero matches. The owner release contained all original business domains.
-- Chrome and Edge passed original-workspace migration, repeat import, the mobile-width history dialog, history title warnings, the read-only June layout, simulated website analysis and recovery tests. The website test returned fixture HTML without contacting public services.
-
-## Excel round trips
-
-| Source and layout | Initial | Recognized statuses | After one entry | After Excel save and another entry |
-|---|---:|---|---:|---:|
-| Compact reference · August -2026 | 41 | 40 Implemented, 1 unconfirmed | 42 | 43 |
-| Keyword reference · GBP | 40 | 22 Implemented, 13 Live including lowercase, 5 unconfirmed | 41 | 42 |
-| New compact | 0 | Blank | 1 | 2 |
-| New keyword | 0 | Blank | 1 | 2 |
-
-Chrome and Edge checked both layouts, new sheets, title text starting with an equals sign, dates, keyword placement, multiline Unicode text, image hyperlink labels and targets, and row-specific LEN formulas. The first added formulas referenced C43, C48, C2 and C3 respectively. Unaffected package parts were compared after export. The June sheet yielded 17 historical records. Blank or unknown status, missing dates, duplicate links, repeated submissions, stale or absent counts, user cancellation, simulated download failure, malformed files, wrong headings, empty sheets, and replacement-file reconciliation were exercised through UI, adapter and unit checks.
-
-**Excel compatibility finding** — Desktop Excel rejected an unchanged disposable copy of Keyword reference. The recovery log identified the comment records. There are two independent comment threads on For Verification!A1. With user confirmation, the app moves one thread to the unused D1 in the export, updating its note and drawing references. Excel confirmed three conversation threads with one reply. The source is never changed. Declining offers a mapped log only.
-
-Desktop Excel opened the four first exports and four second exports without repair. Sheet counts remained 16 for the compact reference, 4 for the keyword reference and 1 for each fresh log. Native checks covered the test row's date, title as text, formula, length, image destination and optional keyword. Excel-generated calculation chains were retained and extended on the second append.
-
-## Scope
-
-No actual client post was published. Testing used disposable browser profiles and fictional entries. Existing user browser data was never read. No second physical machine, Safari, Firefox, live website request or actual client publication was tested. The tests cover the supplied template variants. Other protected, filtered or differently structured Excel files can require a separate log or may be rejected.
+Coverage includes site analysis, selected platforms, Google writing styles, usage tracking, saved work, edits, reloads and text export. The browser suite uses fictional business data and simulated website and AI responses. It does not verify live model quality, provider quotas or publishing.
