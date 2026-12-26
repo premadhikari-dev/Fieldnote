@@ -453,6 +453,23 @@ try {
   assert(beforeRename['fieldnote.providers.v2'] && beforeRename['fieldnote.sites.v1'])
   await page.goto(pathToFileURL(file).href)
   assert.deepEqual(await stored(), beforeRename)
+  // A backup holds no keys and restores every saved site into empty storage.
+  const [file_] = await Promise.all([page.waitForEvent('download'), click('#saveBackup')])
+  const backupText = readFileSync(await file_.path(), 'utf8')
+  assert.doesNotMatch(backupText, /fixture-only|fixture-backup/)
+  const savedSites = beforeRename['fieldnote.sites.v1']
+  await page.evaluate(() => localStorage.removeItem('fieldnote.sites.v1'))
+  await page.reload()
+  await $('#restoreBackup').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(backupText),
+  })
+  await $('#library').waitFor()
+  assert.deepEqual(
+    JSON.parse((await stored())['fieldnote.sites.v1']),
+    JSON.parse(savedSites),
+  )
   await click('#sites button')
   assert(await $('#historyPanel').isVisible())
   assert.equal(await page.locator('#savedWork button').count(), 18)
@@ -502,6 +519,16 @@ try {
     await page.evaluate(() => window.calls.some((x) => x.includes('external.example'))),
     false,
   )
+  // Owner answers survive saving, reopening and a fresh website lookup.
+  await $('#voice summary').click()
+  await $('#mistake').fill('People cut the yarn too short.')
+  await click('#saveSite')
+  await page.reload()
+  await click('#sites > div:first-child button:first-child')
+  assert.equal(await val('#mistake'), 'People cut the yarn too short.')
+  await page.reload()
+  await start('loom.example')
+  assert.equal(await val('#mistake'), 'People cut the yarn too short.')
   await click('#session')
   await $('#apiSecret').fill('gsk_' + 'a'.repeat(30))
   assert.equal(await val('#method'), 'groq')

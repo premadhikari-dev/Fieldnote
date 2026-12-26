@@ -42,9 +42,18 @@ import {
 import { parseAiDraft } from '../evidence/ai'
 import { aiDraftEvidenceErrors, buildAiPayload } from '../evidence/ai'
 import type { VerifiedFact } from '../evidence/facts'
-import { analyze, publicUrl, clean, type Business, type Topic } from './source'
+import {
+  analyze,
+  publicUrl,
+  clean,
+  ownerAnswers,
+  ownerFields,
+  type Business,
+  type Topic,
+} from './source'
 import { draft, formats, type Draft } from './write'
 import { download } from '../adapters/download'
+import { mergeSites, readBackup, writeBackup } from './backup'
 
 const el = (id: string) => document.getElementById(id)!
 const input = (id: string) => el(id) as HTMLInputElement
@@ -223,6 +232,35 @@ function historyPanel(url: string) {
   el('historyTitle').textContent = 'Saved ideas and drafts (' + items.length + ')'
   el('savedWork').replaceChildren(...items)
 }
+el('saveBackup').onclick = () => {
+  if (!sites.length) {
+    el('backupStatus').textContent = 'Save a site first, then download a backup.'
+    return
+  }
+  const date = new Date().toLocaleDateString('sv-SE')
+  const content = writeBackup(sites)
+  download(content, 'Fieldnote backup ' + date + '.json', 'application/json')
+  try {
+    readBackup(content)
+    el('backupStatus').textContent = 'Backup downloaded. AI keys are not included.'
+  } catch {
+    el('backupStatus').textContent =
+      'Backup downloaded, but some older saved work may not restore. Keep this browser data too.'
+  }
+}
+input('restoreBackup').onchange = async () => {
+  const file = input('restoreBackup').files?.[0]
+  if (!file) return
+  try {
+    const found = readBackup(await file.text()) as unknown as Saved[]
+    if (!saveSites(mergeSites(sites, found))) return
+    el('backupStatus').textContent = 'Restored. Sites and work already here were kept as they were.'
+  } catch (e) {
+    el('backupStatus').textContent = e instanceof Error ? e.message : 'Unable to restore this file.'
+  } finally {
+    input('restoreBackup').value = ''
+  }
+}
 const siteStore = 'fieldnote.sites.v1'
 let sites: Saved[] = []
 try {
@@ -294,6 +332,13 @@ function review(b: Business, note: string, savedGoal?: string) {
   el('notice').textContent = note
   input('business').value = b.name
   for (const k of ['site', 'area', 'audience', 'notes'] as const) input(k).value = b[k]
+  // A fresh website lookup must not wipe answers already saved for this site.
+  const kept =
+    b !== business && savedGoal === undefined
+      ? sites.find((s) => s.profile.site === b.site)?.profile
+      : undefined
+  for (const k of ownerFields) input(k).value = b[k] ?? kept?.[k] ?? ''
+  ;(el('voice') as HTMLDetailsElement).open = ownerFields.some((k) => input(k).value)
   el('topics').replaceChildren()
   if (b.topics.length) b.topics.forEach(addRow)
   else addRow()
@@ -392,7 +437,7 @@ function profile() {
       throw Error('Enter a topic in each row or remove empty rows.')
     return { name: clean(name.value), url: url.value ? publicUrl(url.value) : site, detail }
   })
-  const b = {
+  const b: Business = {
     name: clean(value('business')),
     site,
     area: clean(value('area')),
@@ -400,6 +445,8 @@ function profile() {
     notes: value('notes'),
     topics,
   }
+  // Empty answers are omitted so older saved work still matches its profile.
+  for (const k of ownerFields) if (value(k).trim()) b[k] = value(k).trim()
   if (!b.name) throw Error('Enter a business name.')
   return b
 }
@@ -678,6 +725,7 @@ el('suggest').onclick = () => {
     business.notes,
     business.area,
     business.audience,
+    ...ownerAnswers(business),
   ]
     .map((value, i): VerifiedFact => ({
       id: 'f' + i,
@@ -841,7 +889,7 @@ function connectionDisclosure(options: ReturnType<typeof availableConnections>) 
       ' If it reaches a quota limit or cannot finish, Fieldnote tries ' +
       backups.map((c) => connectionLabel(c, options)).join(', then ') +
       ' automatically.'
-  else note += ' Add another saved key in AI settings for automatic fallback.'
+  else note += ' Add another saved model or key in AI settings for automatic fallback.'
   return note
 }
 function fallbackNotice(label: string, error: Error, next: string) {
@@ -857,7 +905,7 @@ function friendlyGenerationError(error: unknown) {
   if (error instanceof DraftCheckError)
     return 'This model kept adding details missing from the site. Your work is safe. Try another saved model or generate again.'
   if (error instanceof TypeError)
-    return 'Unable to reach this model. Check your connection or AI settings.'
+    return 'Unable to reach this model. Check your connection or AI settings. NVIDIA also needs its relay running.'
   return error instanceof Error ? error.message : 'Unable to generate content.'
 }
 function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
@@ -916,7 +964,8 @@ function ask(task: Task, job: Job, accept: (raw: unknown) => void) {
             timedOut = true
             controller.abort()
           },
-          provider.method === 'local' ? 600000 : 180000,
+          // Short jobs give up sooner so a backup model can take over.
+          provider.method === 'local' ? 600000 : job === 'packet' ? 180000 : 90000,
         )
         const progress = attempt
           ? 'Checking a corrected response.'
@@ -1068,7 +1117,17 @@ function showPlan() {
 }
 el('editProfile').onclick = () =>
   review(business, 'Review your information. Previous saved ideas and drafts remain available below.')
-el('backPlan').onclick = showPlan
+el('backPlan').onclick = () => {
+  const set = sets[aiIndex]
+  showPlan()
+  // Start with the platforms this idea does not have yet.
+  const done = sets.filter((s) => s.ideaIndex === set.ideaIndex).flatMap((s) => s.platforms ?? [])
+  targets.forEach((box, i) => {
+    if (done.includes(i)) box.checked = false
+  })
+  targetCount()
+  el('targets').scrollIntoView({ block: 'center' })
+}
 el('more').onclick = plan
 el('nextIdea').onclick = plan
 el('session').onclick = () => el('settings').click()

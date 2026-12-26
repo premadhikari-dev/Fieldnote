@@ -14,6 +14,7 @@
     "build": "node tools/build.mjs",
     "check": "tsc --noEmit",
     "dev": "vite",
+    "nvidia": "node tools/nvidia-relay.mjs",
     "test": "vitest run --configLoader native --dir tests/unit",
     "browser": "node tests/browser/studio.mjs",
     "owner": "node tools/build.mjs --owner",

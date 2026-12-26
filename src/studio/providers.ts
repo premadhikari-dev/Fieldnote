@@ -4,6 +4,8 @@ const bases: Record<string, string> = {
   groq: 'https://api.groq.com/openai/v1',
   openrouter: 'https://openrouter.ai/api/v1',
   deepseek: 'https://api.deepseek.com',
+  // NVIDIA blocks browser requests, so these go through tools/nvidia-relay.mjs.
+  nvidia: 'http://localhost:8787/v1',
 }
 const names: Record<string, string> = {
   gemini: 'Google Gemini',
@@ -11,6 +13,7 @@ const names: Record<string, string> = {
   groq: 'Groq',
   openrouter: 'OpenRouter',
   deepseek: 'DeepSeek',
+  nvidia: 'NVIDIA',
   api: 'Custom provider',
   local: 'On this device',
 }
@@ -67,6 +70,8 @@ export function providerBillingNote(provider: string) {
   if (provider === 'groq') return 'Groq may offer a free tier with rate limits. Paid usage can apply.'
   if (provider === 'openai') return 'OpenAI API usage is paid.'
   if (provider === 'deepseek') return 'DeepSeek API usage is paid.'
+  if (provider === 'nvidia')
+    return 'NVIDIA may offer free rate limited access. Start the NVIDIA relay on this computer first (see the user guide).'
   if (provider === 'openrouter')
     return 'Free and paid labels use OpenRouter pricing data when it is returned with the model list.'
   if (provider === 'local') return 'Runs on this device without a provider request.'
@@ -119,7 +124,7 @@ export function modelAccess(provider: string, id: string, pricing?: unknown): Mo
   if (provider === 'local') return 'free'
   if (provider === 'api') return 'unknown'
   if (provider === 'openai' || provider === 'deepseek') return 'paid'
-  if (provider === 'groq') return 'free-tier'
+  if (provider === 'groq' || provider === 'nvidia') return 'free-tier'
   if (provider === 'gemini') return /flash/i.test(id) ? 'free-tier' : 'paid'
   if (provider === 'openrouter') {
     const priced = accessFromPricing(pricing)
@@ -139,6 +144,8 @@ function accessNote(provider: string, access: ModelAccess, id: string) {
       : 'Google Gemini lists paid usage for this model. Check Google AI Studio for current pricing.'
   if (provider === 'groq')
     return 'Groq may include this model in its free tier with rate limits. Paid usage can apply.'
+  if (provider === 'nvidia')
+    return 'NVIDIA may include this model in free rate limited access. Check your NVIDIA account.'
   if (provider === 'openai') return 'OpenAI bills API usage for this model.'
   if (provider === 'deepseek') return 'DeepSeek bills API usage for this model.'
   if (provider === 'local') return 'Runs on this device without a provider request.'
@@ -204,6 +211,7 @@ export function detectProvider(apiKey: string) {
   if (/^AIza[0-9A-Za-z_-]{20,}$/.test(key)) return 'gemini'
   if (/^sk-or-(?:v1-)?[A-Za-z0-9_-]{16,}$/.test(key)) return 'openrouter'
   if (/^gsk_[A-Za-z0-9]{20,}$/.test(key)) return 'groq'
+  if (/^nvapi-[A-Za-z0-9_-]{20,}$/.test(key)) return 'nvidia'
   if (/^sk-[a-f0-9]{32}$/i.test(key)) return 'deepseek'
   if (/^sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}$/.test(key)) return 'openai'
   return ''

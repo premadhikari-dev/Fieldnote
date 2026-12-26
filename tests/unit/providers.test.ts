@@ -9,6 +9,7 @@ import {
   modelAccess,
   providerFor,
 } from '../../src/studio/providers'
+import { measuredFetch } from '../../src/studio/usage'
 const signal = new AbortController().signal
 afterEach(() => vi.unstubAllGlobals())
 it.each([
@@ -125,4 +126,22 @@ it('marks provider failures as safe to retry on another saved model', () => {
   expect(fallbackAllowed(new ModelError('Stop here.', 'config', false))).toBe(false)
   expect(fallbackAllowed(Object.assign(new Error('Aborted'), { name: 'AbortError' }))).toBe(false)
   expect(fallbackAllowed(new TypeError('Network failed'))).toBe(true)
+})
+it('routes NVIDIA keys through the local relay', () => {
+  expect(detectProvider('nvapi-' + 'a'.repeat(40))).toBe('nvidia')
+  expect(endpointFor('nvidia')).toBe('http://localhost:8787/v1/chat/completions')
+  expect(providerFor(endpointFor('nvidia'))).toBe('nvidia')
+})
+it('retries an overloaded provider and stops once it recovers', async () => {
+  vi.useFakeTimers()
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({}))
+  vi.stubGlobal('fetch', fetch)
+  const pending = measuredFetch('retry-model', '', 'https://provider.example', {})
+  await vi.runAllTimersAsync()
+  expect((await pending).status).toBe(200)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  vi.useRealTimers()
 })

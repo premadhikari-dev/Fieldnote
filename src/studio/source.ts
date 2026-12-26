@@ -8,7 +8,17 @@ export type Business = {
   audience: string
   notes: string
   topics: Topic[]
+  // Typed by the owner. Optional so sites saved before these existed still load.
+  faq?: string
+  process?: string
+  mistake?: string
+  difference?: string
+  sample?: string
 }
+// The sample is left out on purpose: it shows tone and is never evidence for a claim.
+export const answerFields = ['faq', 'process', 'mistake', 'difference'] as const
+export const ownerFields = [...answerFields, 'sample'] as const
+export const ownerAnswers = (b: Business) => answerFields.map((k) => b[k] || '').filter(Boolean)
 export const clean = (s: unknown) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '')
 export function publicUrl(input: string) {
   const value = input.trim()
@@ -159,7 +169,7 @@ export function extract(html: string, site: string): Business {
   const notes = [
     ...new Set([desc, ...paragraphs].filter((x) => x && !topics.some((t) => t.detail === x))),
   ]
-    .slice(0, 3)
+    .slice(0, 6)
     .join('\n')
   if (!topics.length || topics.every((t) => !t.detail && t.url === site)) {
     const phrase = (desc || paragraphs[0] || title).match(

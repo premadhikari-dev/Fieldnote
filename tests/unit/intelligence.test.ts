@@ -209,14 +209,14 @@ describe('Customer research and platform writing', () => {
     const data = planTask(long, '', []).data as {
       business: { notes: string; topics: { index: number; name: string; detail: string }[] }
     }
-    expect(data.business.notes.length).toBeLessThanOrEqual(1400)
+    expect(data.business.notes.length).toBeLessThanOrEqual(3000)
     expect(data.business.topics).toHaveLength(14)
     expect(data.business.topics[0]).toEqual({
       index: 0,
       name: 'Topic 0',
       detail: expect.any(String),
     })
-    expect(data.business.topics[0].detail.length).toBeLessThanOrEqual(260)
+    expect(data.business.topics[0].detail.length).toBeLessThanOrEqual(400)
     expect(JSON.stringify(data.business)).not.toContain('https://moss.example')
     expect(JSON.stringify(data).length).toBeLessThan(10000)
   })
@@ -270,5 +270,54 @@ describe('Customer research and platform writing', () => {
     expect(fallbackAllowed(new ModelError('Stop here.', 'config', false))).toBe(false)
     expect(fallbackAllowed(Object.assign(new Error('Aborted'), { name: 'AbortError' }))).toBe(false)
     expect(fallbackAllowed(new TypeError('Network failed'))).toBe(true)
+  }, 10000)
+})
+describe('owner answers', () => {
+  it('reach the writer as facts while the writing sample only sets tone', () => {
+    const business = {
+      name: 'Moss',
+      notes: '',
+      audience: '',
+      site: 'https://moss.example',
+      area: '',
+      topics: [{ name: 'Clay', detail: 'Workshop', url: 'https://moss.example' }],
+      mistake: 'People glaze a pot before it is fully dry.',
+      sample: 'Hiya, come get muddy with us.',
+    }
+    const idea = {
+      topic: 0,
+      title: 'When is a pot ready to glaze?',
+      customer: 'New potters',
+      need: 'Timing',
+      query: 'when to glaze',
+      intent: 'Learn timing',
+      angle: 'Drying',
+      context: 'Common mistake',
+      evidence: 'before it is fully dry',
+    }
+    const plan = { positioning: 'Pottery', gaps: [], ideas: [idea] }
+    expect(readPlan(plan, business, []).ideas).toHaveLength(1)
+    const data = writeTask(business, '', '', idea, [], [1]).data as any
+    expect(data.business.ownerAnswers.customerMistake).toBe(business.mistake)
+    expect(data.writingSample).toBe(business.sample)
+    expect(() =>
+      readPlan({ ...plan, ideas: [{ ...idea, evidence: 'come get muddy' }] }, business, []),
+    ).toThrow(/quote/)
+  })
+})
+describe('reusing an idea', () => {
+  it('accepts the same title on a second platform but not on a different idea', () => {
+    const idea = fixture.plan.ideas[0]
+    const post = fixture.posts[5]
+    const read = (earlierIdea: typeof idea) =>
+      readPosts(
+        { posts: [post] },
+        b,
+        idea,
+        [{ idea: earlierIdea, drafts: [{ title: post.title, body: 'Other wording.' } as any] }],
+        [5],
+      )
+    expect(read(idea)).toHaveLength(1)
+    expect(() => read({ ...idea, title: 'Another idea.' })).toThrow(/repeats/)
   })
 })

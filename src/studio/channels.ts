@@ -71,14 +71,14 @@ export function resolveArticleType(
 export function articleDirection(index: number, type: string) {
   const structures: Record<string, string> = {
     informational:
-      'Open with a short introduction that states the question and why it matters. Develop the answer in three to five sections with short standalone subheadings and one or two paragraphs under each. Include a concrete practical detail grounded in the supplied material and close with a brief takeaway.',
+      'Open with a short introduction that states the question and why it matters. Develop the answer in four to six sections with short standalone subheadings and two or three paragraphs under each. Include a concrete practical detail grounded in the supplied material and close with a brief takeaway.',
     listicle:
-      'Open with a short introduction explaining what the list covers. Then give four to seven numbered items. Start each item on its own line with a number and period such as "1." followed by a short descriptive heading, then one or two short paragraphs of real substance for that item. Keep the numbering sequential and close with a brief takeaway.',
+      'Open with a short introduction explaining what the list covers. Then give five to seven numbered items. Start each item on its own line with a number and period such as "1." followed by a short descriptive heading, then two paragraphs of real substance for that item. Keep the numbering sequential and close with a brief takeaway.',
     howto:
-      'Open with a short introduction. Present three to six practical steps in order. Each step needs a short standalone heading and one or two short paragraphs explaining what to do and why. Close with a brief takeaway.',
+      'Open with a short introduction. Present four to six practical steps in order. Each step needs a short standalone heading and two or three paragraphs explaining what to do and why. Close with a brief takeaway.',
     comparison:
-      'Open with the decision the reader faces. Compare two or three options under short standalone subheadings using the same criteria for each option, explain who each option suits, and close with a practical recommendation grounded in the supplied material.',
-    qa: 'Open with a short introduction. Answer three to five real customer questions. Use each question as a short standalone subheading followed by a direct answer in one or two paragraphs. Close with a brief takeaway.',
+      'Open with the decision the reader faces. Compare two or three options under short standalone subheadings with several paragraphs each, using the same criteria for each option, explain who each option suits, and close with a practical recommendation grounded in the supplied material.',
+    qa: 'Open with a short introduction. Answer five to seven real customer questions. Use each question as a short standalone subheading followed by a direct answer and then two paragraphs of detail. Close with a brief takeaway.',
   }
   const chosen = structures[type] ? type : 'informational'
   return (
@@ -86,7 +86,7 @@ export function articleDirection(index: number, type: string) {
     articleTypeLabel(chosen) +
     '. ' +
     structures[chosen] +
-    ' Write a proper, publishable article rather than notes or a bare summary. Use plain text paragraphs with blank lines between them and short standalone lines for subheadings. Do not use markdown symbols, links, hashtags, emojis, all caps headings or planning notes. Do not print the title again in the body. Choose a length that fits the topic without padding. Do not put unsupported numbers in titles or prose. List numbers at the start of a line are fine for list and step items. ' +
+    ' Write a proper, publishable article rather than notes or a bare summary. Use plain text paragraphs with blank lines between them and short standalone lines for subheadings. Do not use markdown symbols, links, hashtags, emojis, all caps headings or planning notes. Do not print the title again in the body. The article body must be 700 to 1000 words. Do not put unsupported numbers in titles or prose. List numbers at the start of a line are fine for list and step items. ' +
     (index === 1
       ? 'Supply a search description in extra under 150 characters and 3 to 8 comma separated labels in tags.'
       : 'Supply a subtitle in extra and 1 to 5 Medium topics as tags.')

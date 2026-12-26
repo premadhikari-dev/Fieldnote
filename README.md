@@ -8,7 +8,7 @@ It runs as one HTML file and keeps saved sites, drafts, AI connections and usage
 - **Saved AI connections**: store multiple API keys and models, with free and paid labels, automatic provider detection and automatic quota fallback to the next saved model.
 - **Proper articles**: choose automatic, informational guide, listicle, how-to, comparison or question-and-answer structures for Blogger and Medium. Only Google Business Profile has a character limit.
 - **Focused editor**: planning fields stay in the side brief while the ready content opens in a larger window.
-- **Offline writing**: generate pattern-based drafts without a provider, or connect Google Gemini, OpenAI, Groq, OpenRouter, DeepSeek or a custom Chat Completions endpoint.
+- **Offline writing**: generate pattern-based drafts without a provider, or connect Google Gemini, OpenAI, Groq, OpenRouter, DeepSeek, NVIDIA (through a small local relay) or a custom Chat Completions endpoint.
 - **Portable build**: one share HTML file and one owner HTML file with no server, database or account system.
 
 [Read the user guide](docs/USER-GUIDE.md) · [See verification coverage](docs/TEST-RESULTS.md)

@@ -31,7 +31,21 @@ function save(model: string, endpoint: string, totals: Totals) {
   } catch {}
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('fieldnote-usage'))
 }
+// Overloaded providers often recover within seconds. Each retry counts as a request.
+const retryDelays = [1500, 4000]
 export async function measuredFetch(model: string, endpoint: string, url: string, options: RequestInit) {
+  let res = await countedFetch(model, endpoint, url, options)
+  for (const delay of retryDelays) {
+    if (![500, 502, 503, 504].includes(res.status)) break
+    const { requests, cap } = usage(model, endpoint)
+    if (cap && requests >= cap) break
+    await new Promise((done) => setTimeout(done, delay))
+    options.signal?.throwIfAborted()
+    res = await countedFetch(model, endpoint, url, options)
+  }
+  return res
+}
+async function countedFetch(model: string, endpoint: string, url: string, options: RequestInit) {
   const totals = usage(model, endpoint)
   if (totals.cap && totals.requests >= totals.cap)
     throw new ModelError(

@@ -188,7 +188,9 @@ async function refresh() {
     if (lookup !== controller) return
     modelStatus.textContent = controller.signal.aborted
       ? 'The provider took too long. Refresh to try again.'
-      : error instanceof TypeError || error instanceof SyntaxError
+      : provider === 'nvidia' && error instanceof TypeError
+        ? 'Start the NVIDIA relay on this computer, then refresh.'
+        : error instanceof TypeError || error instanceof SyntaxError
         ? 'Unable to load models in this browser. Check your connection and refresh.'
         : error instanceof Error
           ? error.message

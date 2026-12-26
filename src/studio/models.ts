@@ -105,7 +105,12 @@ export async function gemini(task: Task, job: Job, model: string, key: string, s
         'This Gemini model is unavailable for your project. Fieldnote will try another saved model if one is available.',
         'unavailable',
       )
-    throw new ModelError('Gemini returned HTTP ' + r.status + '. Try again later.', 'server')
+    throw new ModelError(
+      r.status === 503
+        ? 'Gemini is overloaded (HTTP 503), even after retrying. Try again in a few minutes or add another model in AI settings.'
+        : 'Gemini returned HTTP ' + r.status + '. Try again later.',
+      'server',
+    )
   }
   const data = await r.json()
   const candidate = data.candidates?.[0]

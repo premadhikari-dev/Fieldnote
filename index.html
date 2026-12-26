@@ -118,6 +118,11 @@
           <h3>Saved sites</h3>
           <div id="sites"></div>
         </section>
+        <div class="actions">
+          <button type="button" id="saveBackup">Download backup</button>
+          <label>Restore from backup<input type="file" id="restoreBackup" accept=".json" /></label>
+          <small id="backupStatus" role="status"></small>
+        </div>
         <div class="steps">
           <div>
             <b>01</b><strong>Review the business</strong
@@ -165,6 +170,27 @@
               placeholder="Add facts in complete sentences. Include what makes this business different."
             ></textarea>
           </label>
+          <details id="voice">
+            <summary>In your own words (better content)</summary>
+            <p>
+              Answer any of these the way you would tell a customer. Specific answers give the writing
+              something real to say. They are saved with the site and sent to your AI provider when you
+              generate.
+            </p>
+            <label
+              >A question customers often ask, and your answer<textarea rows="3" id="faq"></textarea>
+            </label>
+            <label>How you do the job, step by step<textarea rows="3" id="process"></textarea></label>
+            <label
+              >A mistake people make before they come to you<textarea rows="3" id="mistake"></textarea>
+            </label>
+            <label
+              >What you do differently from others<textarea rows="3" id="difference"></textarea>
+            </label>
+            <label
+              >Something you wrote yourself, to copy your tone<textarea rows="4" id="sample"></textarea>
+            </label>
+          </details>
           <label
             >What the post should achieve <small>Suggested goal</small
             ><textarea
@@ -313,6 +339,7 @@
               <option value="groq">Groq</option>
               <option value="openrouter">OpenRouter</option>
               <option value="deepseek">DeepSeek</option>
+              <option value="nvidia">NVIDIA (needs local relay)</option>
               <option value="api">Custom provider (Chat Completions)</option>
             </select></label
           >
@@ -332,7 +359,7 @@
             <div class="eyebrow" id="modeLabel">Content workspace</div>
             <h2 id="client"></h2>
           </div>
-          <button id="back">Edit business</button><button id="backPlan" hidden>Review idea</button
+          <button id="back">Edit business</button><button id="backPlan" hidden>Use this idea on another platform</button
           ><button id="nextIdea" hidden>↻ New idea</button>
         </div>
         <div class="desk">
