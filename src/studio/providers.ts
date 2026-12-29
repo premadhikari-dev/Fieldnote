@@ -1,3 +1,5 @@
+import { getModelSpec, modelLifecycle } from './pro/model-catalog'
+
 const bases: Record<string, string> = {
   gemini: 'https://generativelanguage.googleapis.com/v1beta',
   openai: 'https://api.openai.com/v1',
@@ -125,7 +127,12 @@ export function modelAccess(provider: string, id: string, pricing?: unknown): Mo
   if (provider === 'api') return 'unknown'
   if (provider === 'openai' || provider === 'deepseek') return 'paid'
   if (provider === 'groq' || provider === 'nvidia') return 'free-tier'
-  if (provider === 'gemini') return /flash/i.test(id) ? 'free-tier' : 'paid'
+  if (provider === 'gemini') {
+    const clean = id.replace(/^models\//, '')
+    const spec = getModelSpec(clean)
+    if (spec) return spec.freeTier ? 'free-tier' : 'paid'
+    return /flash/i.test(clean) ? 'free-tier' : 'paid'
+  }
   if (provider === 'openrouter') {
     const priced = accessFromPricing(pricing)
     if (priced) return priced
@@ -138,10 +145,18 @@ function accessNote(provider: string, access: ModelAccess, id: string) {
     return access === 'free'
       ? 'OpenRouter lists this model at no charge. Availability and pricing can change.'
       : 'OpenRouter lists a price for this model. Check your OpenRouter account for current pricing.'
-  if (provider === 'gemini')
-    return access === 'free-tier'
-      ? 'Google Gemini may include this Flash model in its free tier with limits. Paid usage can apply beyond the limits.'
-      : 'Google Gemini lists paid usage for this model. Check Google AI Studio for current pricing.'
+  if (provider === 'gemini') {
+    const spec = getModelSpec(id.replace(/^models\//, ''))
+    const lifecycle = modelLifecycle(id)
+    const prefix = spec?.freeTier
+      ? 'The verified pricing page lists a free tier for this model (limits apply, content used to improve Google products). Paid tier content is not used to improve Google products.'
+      : 'Google Gemini lists paid usage for this model on the verified pricing page. Check Google AI Studio for current pricing.'
+    if (lifecycle.state === 'deprecated-routed')
+      return prefix + ' ' + lifecycle.note + ' Canonical model: ' + lifecycle.canonicalId + '.'
+    if (lifecycle.state === 'scheduled-shutdown')
+      return prefix + ' ' + lifecycle.note
+    return prefix
+  }
   if (provider === 'groq')
     return 'Groq may include this model in its free tier with rate limits. Paid usage can apply.'
   if (provider === 'nvidia')

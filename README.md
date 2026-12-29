@@ -4,12 +4,15 @@
 
 It runs as one HTML file and keeps saved sites, drafts, AI connections and usage history in the browser.
 
+- **Fast start**: open a fictional draft in one click without a network connection. With AI, request 1, 3 or 5 ideas at once, jump to a title and select a Local SEO, Off-page SEO or Articles preset before writing.
 - **Multi-platform drafting**: Google Business Profile, Blogger, Medium, Substack, LinkedIn, Community post, Directory listing, Flipboard, Diigo, Tumblr and SlideShare.
 - **Saved AI connections**: store multiple API keys and models, with free and paid labels, automatic provider detection and automatic quota fallback to the next saved model.
 - **Proper articles**: choose automatic, informational guide, listicle, how-to, comparison or question-and-answer structures for Blogger and Medium. Only Google Business Profile has a character limit.
+- **Article review**. Gemini can write structured articles with separate examples and reader checks. An optional revision pass targets only flagged articles and keeps the original if validation fails.
 - **Focused editor**: planning fields stay in the side brief while the ready content opens in a larger window.
 - **Offline writing**: generate pattern-based drafts without a provider, or connect Google Gemini, OpenAI, Groq, OpenRouter, DeepSeek, NVIDIA (through a small local relay) or a custom Chat Completions endpoint.
 - **Portable build**: one share HTML file and one owner HTML file with no server, database or account system.
+- **Content Studio (Studio Pro)**: a local-first studio dialog for client fact ledgers, SEO research with honest unavailable metrics, AI-first drafting for 11 platforms with local fill if AI cannot run, quality gates, campaigns and exports. Publishing stays manual.
 
 [Read the user guide](docs/USER-GUIDE.md) · [See verification coverage](docs/TEST-RESULTS.md)
 
@@ -30,11 +33,13 @@ For a portable copy, run `npm run build` and open **dist/share/Fieldnote.html**.
 | --- | --- |
 | [index.html](index.html) | App layout and controls |
 | [src/studio](src/studio) | Site analysis, editor, platform rules, AI connections, usage and offline writing |
+| [src/studio/pro](src/studio/pro) | Studio Pro fact ledger, SEO research, platform engines, transport, quality and studio UI |
 | [src/evidence](src/evidence) | Fact checks and Google caption validation |
 | [src/adapters](src/adapters) | Website requests, provider configuration and file downloads |
 | [tests](tests) | Unit tests, browser workflow and fictional sample data |
 | [tools/build.mjs](tools/build.mjs) | Portable HTML packaging |
 | [docs](docs) | User guide and test coverage |
+| [docs/ARCHITECTURE-BLUEPRINT.md](docs/ARCHITECTURE-BLUEPRINT.md) | Studio Pro architecture blueprint |
 
 ## Verify changes
 

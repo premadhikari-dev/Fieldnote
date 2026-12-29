@@ -45,7 +45,12 @@ const work = z
   .passthrough()
 const site = z.object({ profile, goal: text, work: z.array(work).optional() }).passthrough()
 const backup = z.object({ fieldnoteBackup: z.literal(1), sites: z.array(site) })
-type Site = { profile: { site: string }; work?: { id: string }[] }
+export type Site = {
+  profile: { site: string }
+  goal?: string
+  work?: { id: string }[]
+  studio?: { id: string }[]
+}
 
 // Only saved sites go in. AI connections and their keys are stored separately.
 export const writeBackup = (sites: Site[]) => JSON.stringify({ fieldnoteBackup: 1, sites })
@@ -65,9 +70,29 @@ export function mergeSites<T extends Site>(current: T[], incoming: T[]): T[] {
       merged.push(next)
       continue
     }
-    const have = new Set((merged[at].work || []).map((w) => w.id))
-    const added = (next.work || []).filter((w) => !have.has(w.id))
+    const have = new Set((merged[at].work || []).map((w) => w && w.id))
+    const added: { id: string }[] = []
+    for (const w of next.work || []) {
+      if (!w || typeof w.id !== 'string' || have.has(w.id)) continue
+      have.add(w.id)
+      added.push(w)
+    }
     if (added.length) merged[at] = { ...merged[at], work: [...(merged[at].work || []), ...added] }
+    // Studio project arrays on a saved site merge additively by id too. Existing items always win.
+    const haveStudio = new Set(
+      (merged[at].studio || []).map((s) => (s && typeof s.id === 'string' ? s.id : '')).filter(Boolean),
+    )
+    const addedStudio: { id: string }[] = []
+    for (const s of next.studio || []) {
+      if (!s || typeof s.id !== 'string' || !s.id || haveStudio.has(s.id)) continue
+      haveStudio.add(s.id)
+      addedStudio.push(s)
+    }
+    if (addedStudio.length)
+      merged[at] = {
+        ...merged[at],
+        studio: [...(merged[at].studio || []), ...addedStudio],
+      }
   }
   return merged
 }

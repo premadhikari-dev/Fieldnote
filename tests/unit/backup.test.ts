@@ -32,4 +32,35 @@ describe('backup', () => {
     expect(merged[1]).toEqual(other)
     expect(current[0].work).toHaveLength(1)
   })
+  it('merges optional studio arrays additively by id without removing or overwriting', () => {
+    const current = [
+      {
+        profile,
+        goal: 'Keep goal',
+        work: [work('a')],
+        studio: [{ id: 'p1', title: 'Current project' }],
+      },
+    ]
+    const incoming = [
+      {
+        profile: { ...profile, name: 'Other name' },
+        goal: 'Other goal',
+        work: [work('a'), work('b')],
+        studio: [
+          { id: 'p1', title: 'Incoming duplicate must not overwrite' },
+          { id: 'p2', title: 'New studio project' },
+          { id: 'p2', title: 'Duplicate in same payload' },
+        ],
+      },
+    ]
+    const merged = mergeSites(current, incoming)
+    expect(merged[0].profile.name).toBe('Moss')
+    expect(merged[0].goal).toBe('Keep goal')
+    expect(merged[0].work?.map((w) => w.id)).toEqual(['a', 'b'])
+    expect(merged[0].studio?.map((s) => s.id)).toEqual(['p1', 'p2'])
+    expect(merged[0].studio?.[0].title).toBe('Current project')
+    expect(current[0].studio).toHaveLength(1)
+    const roundTrip = readBackup(writeBackup(merged))
+    expect(roundTrip[0].studio).toEqual(merged[0].studio)
+  })
 })

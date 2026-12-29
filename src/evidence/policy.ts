@@ -143,7 +143,9 @@ export function evidenceFindings(
 
   for (const term of CLAIM_TERMS) {
     const re = new RegExp('(^|[^a-z0-9])' + escapeRegExp(term) + '($|[^a-z0-9])', 'i')
-    if (!re.test(lower)) continue
+    // Advice such as "it's best to check" does not rank a business.
+    const claimText = term === 'best' ? lower.replace(/\bit(?:['’]s| is) best to\b/g, ' ') : lower
+    if (!re.test(claimText)) continue
     if (phraseSupported(term, corpus, tokens)) continue
     out.push(
       finding(

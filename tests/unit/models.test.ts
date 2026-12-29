@@ -57,13 +57,15 @@ it('keeps Gemini requests on approved models and does not retry quota errors', a
   }
   expect(fetch).toHaveBeenCalledTimes(2)
 })
-it('requests fast thinking settings for ideas and captions', async () => {
+it('requests canonical model thinking settings for ideas and captions without mixing budget and level', async () => {
   expect(fastThinkingConfig('gemini-flash-latest', 'plan')).toEqual({ thinkingLevel: 'low' })
   expect(fastThinkingConfig('gemini-3.8-flash', 'caption')).toEqual({ thinkingLevel: 'low' })
-  expect(fastThinkingConfig('gemini-2.5-flash', 'plan')).toEqual({ thinkingBudget: 0 })
+  // Deprecated 2.5 Flash auto-routes to Gemini 3.5 Flash-Lite, which takes thinkingLevel, not thinkingBudget.
+  expect(fastThinkingConfig('gemini-2.5-flash', 'plan')).toEqual({ thinkingLevel: 'low' })
+  // Gemini 2.5 Flash-Lite is not routed and still uses thinkingBudget.
   expect(fastThinkingConfig('gemini-2.5-flash-lite', 'caption')).toEqual({ thinkingBudget: 0 })
-  expect(fastThinkingConfig('gemini-3.1-flash-lite', 'plan')).toBeUndefined()
-  expect(fastThinkingConfig('gemini-2.5-pro', 'plan')).toBeUndefined()
+  expect(fastThinkingConfig('gemini-3.1-flash-lite', 'plan')).toEqual({ thinkingLevel: 'low' })
+  expect(fastThinkingConfig('gemini-2.5-pro', 'plan')).toEqual({ thinkingLevel: 'low' })
   expect(fastThinkingConfig('gemini-flash-latest', 'packet')).toBeUndefined()
   const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 429 }))
   vi.stubGlobal('fetch', fetch)
@@ -74,7 +76,10 @@ it('requests fast thinking settings for ideas and captions', async () => {
     JSON.parse(String(fetch.mock.calls[index]?.[1]?.body)).generationConfig
   expect(bodyAt(0).thinkingConfig).toEqual({ thinkingLevel: 'low' })
   await expect(gemini(plan, 'plan', 'gemini-2.5-flash', 'private-test', signal)).rejects.toThrow(/quota/)
-  expect(bodyAt(1).thinkingConfig).toEqual({ thinkingBudget: 0 })
+  expect(String(fetch.mock.calls[1]?.[0])).toContain('/models/gemini-3.5-flash-lite:generateContent')
+  expect(bodyAt(1).thinkingConfig).toEqual({ thinkingLevel: 'low' })
+  expect(bodyAt(1).thinkingConfig.thinkingBudget).toBeUndefined()
+  expect(bodyAt(1).temperature).toBeUndefined()
   const write = writeTask(business, '', '', fixture.plan.ideas[0], [], [0])
   await expect(gemini(write, 'packet', 'gemini-flash-latest', 'private-test', signal)).rejects.toThrow(
     /quota/,

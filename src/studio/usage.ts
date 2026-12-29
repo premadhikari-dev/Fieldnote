@@ -45,7 +45,13 @@ export async function measuredFetch(model: string, endpoint: string, url: string
   }
   return res
 }
-async function countedFetch(model: string, endpoint: string, url: string, options: RequestInit) {
+async function countedFetch(
+  model: string,
+  endpoint: string,
+  url: string,
+  options: RequestInit,
+  readBodyTokens = true,
+) {
   const totals = usage(model, endpoint)
   if (totals.cap && totals.requests >= totals.cap)
     throw new ModelError(
@@ -57,7 +63,7 @@ async function countedFetch(model: string, endpoint: string, url: string, option
   const res = await fetch(url, options)
   if (res.ok || res.status === 429 || res.status === 402) {
     let count: unknown
-    if (res.ok) {
+    if (res.ok && readBodyTokens) {
       try {
         const json = await res.clone().json()
         count = json?.usageMetadata?.totalTokenCount ?? json?.usage?.total_tokens
@@ -72,4 +78,26 @@ async function countedFetch(model: string, endpoint: string, url: string, option
     save(model, endpoint, next)
   }
   return res
+}
+// Single counted request with no hidden retries. Queue-managed callers handle their own backoff.
+export function countedFetchOnce(
+  model: string,
+  endpoint: string,
+  url: string,
+  options: RequestInit,
+  readBodyTokens = true,
+) {
+  return countedFetch(model, endpoint, url, options, readBodyTokens)
+}
+export function recordTokens(
+  model: string,
+  endpoint: string,
+  usageMetadata: { totalTokenCount?: number; promptTokenCount?: number; candidatesTokenCount?: number } | undefined,
+) {
+  const total = usageMetadata?.totalTokenCount
+  if (typeof total !== 'number' || !Number.isFinite(total) || total < 0) return
+  const next = usage(model, endpoint)
+  next.tokens += total
+  next.reported++
+  save(model, endpoint, next)
 }

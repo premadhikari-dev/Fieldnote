@@ -1,0 +1,416 @@
+#studioPro {
+  margin-left: auto;
+  color: var(--green);
+  font-weight: 700;
+  background: #eef6e9;
+  border-color: #9ec5a8;
+  white-space: normal;
+}
+#studioPro:hover {
+  background: #e0f0d7;
+}
+#studioPro ~ #session {
+  margin-left: 0;
+}
+#reset:not([hidden]) ~ #studioPro,
+#saveCurrent:not([hidden]) ~ #studioPro {
+  margin-left: 0;
+}
+#studioPro,
+#session,
+#reset,
+#saveCurrent,
+#usageButton {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+#proStudio {
+  width: min(96vw, 1280px);
+  max-width: calc(100vw - 12px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 1px solid #b8cbbd;
+  border-radius: 16px;
+  overflow: auto;
+  color: #173d32;
+  background: #f8faf5;
+}
+#proStudio *,
+#proStudio *::before,
+#proStudio *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#proStudio h2 {
+  font-size: 24px;
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+#proStudio h3 {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+#proStudio h4 {
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+#proStudio p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#proStudio ul,
+#proStudio ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+#proStudio li {
+  margin-bottom: 5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#proStudio label {
+  display: block;
+  margin: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#proStudio input,
+#proStudio select,
+#proStudio textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 5px 0 0;
+  padding: 9px 11px;
+  font-size: 14px;
+  border: 1px solid #b8cbbd;
+  border-radius: 8px;
+  background: #fff;
+  color: #173d32;
+}
+#proStudio textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+#proStudio input[type='checkbox'],
+#proStudio input[type='radio'] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
+#proStudio .pro-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 500;
+  margin: 6px 0;
+}
+#proStudio button {
+  max-width: 100%;
+  padding: 8px 12px;
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#proStudio :focus-visible {
+  outline: 3px solid #2b7a57;
+  outline-offset: 2px;
+}
+#proStudio .pro-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d8e1d6;
+}
+#proStudio .pro-head-actions,
+#proStudio .pro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#proStudio .pro-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 16px;
+  border-bottom: 1px solid #d8e1d6;
+  padding-bottom: 8px;
+}
+#proStudio .pro-tabs [role='tab'] {
+  background: #fff;
+  font-weight: 600;
+  color: #2c5144;
+}
+#proStudio .pro-tabs [role='tab'][aria-selected='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+#proStudio .pro-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+#proStudio .pro-subtabs button[aria-pressed='true'] {
+  background: #e4f1de;
+  border-color: var(--green);
+  color: var(--green);
+}
+#proStudio .pro-card {
+  background: #fff;
+  border: 1px solid #d4dfd4;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+#proStudio .pro-muted {
+  color: #4b665b;
+  font-size: 13px;
+}
+#proStudio .pro-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+#proStudio .pro-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+#proStudio .pro-grid-2 label,
+#proStudio .pro-grid-3 label {
+  margin: 0;
+}
+#proStudio .pro-grid-full {
+  grid-column: 1 / -1;
+}
+#proStudio .pro-platform-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+#proStudio .pro-platform-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid #e0e8de;
+  border-radius: 8px;
+  background: #fafcf8;
+}
+#proStudio .pro-platform-row label {
+  margin: 0;
+}
+#proStudio .pro-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+#proStudio .pro-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eaf0ea;
+  color: #264c3c;
+  border: 1px solid #cddccd;
+  line-height: 1.4;
+}
+#proStudio .pro-badge.error,
+#proStudio .pro-badge.blocked {
+  background: #fde8e7;
+  color: #8a1c16;
+  border-color: #efb5b1;
+}
+#proStudio .pro-badge.warning,
+#proStudio .pro-badge.needs-review,
+#proStudio .pro-badge.pending {
+  background: #fff4dc;
+  color: #7a4a05;
+  border-color: #eccb84;
+}
+#proStudio .pro-badge.ok,
+#proStudio .pro-badge.pass,
+#proStudio .pro-badge.approved {
+  background: #e2f4e6;
+  color: #155c2d;
+  border-color: #a9dcb6;
+}
+#proStudio .pro-badge.info {
+  background: #e8f0fa;
+  color: #234e86;
+  border-color: #b8cfea;
+}
+#proStudio .pro-status {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #edf5e8;
+  border: 1px solid #c7dcc0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#proStudio .pro-status:empty {
+  display: none;
+}
+#proStudio .pro-status.error {
+  background: #fdeceb;
+  border-color: #efb5b1;
+  color: #7c1a14;
+}
+#proStudio pre.pro-pre,
+#proStudio pre.pro-stream {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  background: #f3f7f1;
+  border: 1px solid #d5e1d4;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  max-height: 340px;
+  overflow: auto;
+}
+#proStudio .pro-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+#proStudio table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#proStudio th,
+#proStudio td {
+  border: 1px solid #d8e1d6;
+  padding: 7px 9px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+#proStudio th {
+  background: #eef4ea;
+}
+#proStudio details.pro-details {
+  border: 1px solid #d8e1d6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: #fbfdfb;
+}
+#proStudio details.pro-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#proStudio .pro-fact {
+  border: 1px solid #d8e1d6;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+#proStudio .pro-fact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+#proStudio .pro-fact-actions label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+#proStudio .pro-fact-actions input[type='date'] {
+  width: auto;
+  margin: 0;
+}
+#proStudio .pro-project-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+}
+#proStudio .pro-project-btn[aria-current='true'] {
+  border-color: var(--green);
+  background: #eaf4e4;
+}
+#proStudio .pro-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+#proStudio .pro-callout {
+  border-left: 4px solid #3b7d5b;
+  background: #eef6ee;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+#proStudio .pro-callout.warn {
+  border-left-color: #c2872a;
+  background: #fff7e6;
+}
+#proStudio a {
+  color: #155740;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  #proStudio .pro-grid-3,
+  #proStudio .pro-grid-2,
+  #proStudio .pro-platform-list,
+  #proStudio .pro-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  #studioPro,
+  #session,
+  #reset,
+  #saveCurrent,
+  #usageButton {
+    margin-left: 0;
+  }
+  #proStudio {
+    padding: 12px;
+    width: calc(100vw - 8px);
+    max-width: calc(100vw - 8px);
+    max-height: 96vh;
+  }
+  #proStudio .pro-card {
+    padding: 12px;
+  }
+  #proStudio .pro-platform-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #proStudio .pro-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #proStudio .pro-head-actions button,
+  #proStudio .pro-actions button {
+    flex: 1 1 auto;
+  }
+}

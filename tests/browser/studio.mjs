@@ -70,6 +70,11 @@ try {
         window.lastTask = JSON.parse(req.contents[0].parts[0].text)
         if (!req.generationConfig.responseJsonSchema) throw Error('Missing schema')
         const requested = window.lastTask.platforms
+        if (!requested) {
+          const { minItems, maxItems } = req.generationConfig.responseJsonSchema.properties.ideas
+          if (minItems !== window.lastTask.count || maxItems !== minItems)
+            throw Error('Incorrect batch schema')
+        }
         const output = requested
           ? {
               posts: window.sample.posts.filter((p) => requested.some((x) => x.platform === p.platform)),
@@ -155,6 +160,36 @@ try {
   await snap('phone')
   await page.setViewportSize({ width: 1360, height: 910 })
   assert.deepEqual(await page.evaluate(() => window.calls), [])
+  await click('#demo')
+  await $('#workspace').waitFor()
+  assert.match(await $('#modeLabel').innerText(), /fictional sample/i)
+  assert.match(await val('#body'), /clay/i)
+  await mobile()
+  await click('#jumpDraft')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'body')
+  await page.setViewportSize({ width: 1360, height: 910 })
+  await click('#copyLink')
+  assert.equal(await page.evaluate(() => window.copied), 'https://juniper-wheel.example/workshops')
+  await $('#title').fill('A'.repeat(61))
+  assert.match(await $('#titleCount').innerText(), /61 characters.*cut off/)
+  await $('#title').fill('[insert title]')
+  assert.match(await $('#reviewItems').innerText(), /placeholder/)
+  await $('#title').fill('Clay')
+  assert.doesNotMatch(await $('#reviewItems').innerText(), /placeholder/)
+  assert.equal(await $('#titleCount').innerText(), '4 characters')
+  const [sampleFile] = await Promise.all([
+    page.waitForEvent('download'),
+    page.keyboard.press('Control+s'),
+  ])
+  assert.match(readFileSync(await sampleFile.path(), 'utf8'), /Juniper Wheel Studio/)
+  await click('#back')
+  assert.equal(await val('#business'), 'Juniper Wheel Studio')
+  assert.equal(await val('#ideaCount'), '3')
+  await $('#ideaCount').selectOption('5')
+  assert.match(await $('#planAI').innerText(), /5 ideas/)
+  await click('#reset')
+  assert.deepEqual(await page.evaluate(() => window.calls), [])
+  await page.reload()
   const start = async (site) => {
     await $('#website').fill(site)
     await click('#analyze')
@@ -268,6 +303,7 @@ try {
   await snap('models')
   await $('#remember').check()
   await click('#sendAI')
+  await $('#ideaCount').selectOption('1')
   await click('#planAI')
   await $('#strategy').waitFor()
   assert.equal(await page.evaluate(() => window.lastTask.goal), 'Help a newcomer decide')
@@ -305,13 +341,29 @@ try {
   await click('#sendAI')
   await page.locator('#targetList input').first().uncheck()
   assert(await $('#writeSelected').isDisabled())
+  assert(await $('#quickWrite').isDisabled())
   await page.locator('#targetList input').nth(5).check()
   await page.evaluate(
     () => (window.sample.posts[5].title = 'A beginner-friendly choice: clay and firing'),
   )
   await page.evaluate(() => (window.limitModel = 'gemini-3.8-flash'))
+  await click('#session')
+  await $('#activeOnly').check()
+  await click('#closeAI')
+  const isolatedBefore = await page.evaluate(() => window.generationCalls.length)
+  await page.keyboard.press('Control+Enter')
+  await page
+    .locator('#aiStatus')
+    .filter({ hasText: /quota limit/ })
+    .waitFor({ timeout: 5000 })
+  assert.equal(await page.evaluate(() => window.generationCalls.length), isolatedBefore + 1)
+  assert.match(await $('#disclosure').innerText(), /fallback is off/)
+  await click('#closeAI')
+  await click('#session')
+  await $('#activeOnly').uncheck()
+  await click('#closeAI')
   const before = await page.evaluate(() => window.calls.length)
-  await click('#writeSelected')
+  await page.keyboard.press('Control+Enter')
   await $('#workspace').waitFor()
   assert.equal(await page.evaluate(() => window.calls.length), before + 2)
   const fallbackCalls = await page.evaluate(() => window.generationCalls.slice(-2))
@@ -401,10 +453,15 @@ try {
       (window.sample.posts[1].body +=
         ' These sessions offer space to experiment. Claim our exclusive offer today.'),
   )
+  assert(await $('#polishArticles').isChecked())
   const countBeforeBlog = await page.evaluate(() => window.calls.length)
   await click('#writeSelected')
   await $('#workspace').waitFor()
-  assert.equal(await page.evaluate(() => window.calls.length), countBeforeBlog + 1)
+  assert.equal(await page.evaluate(() => window.calls.length), countBeforeBlog + 2)
+  assert.deepEqual(await page.evaluate(() => window.lastTask.platforms.map((p) => p.platform)), [
+    'Blogger',
+  ])
+  assert.equal(await page.evaluate(() => window.lastTask.articlesToEdit.length), 1)
   assert.match(await val('#body'), /offer space to experiment/)
   assert.doesNotMatch(await val('#body'), /exclusive offer/)
   assert.equal(await page.locator('#platform option').count(), 2)
@@ -414,6 +471,15 @@ try {
     /Informational guide/,
   )
   assert.match(await $('#hint').innerText(), /Article structure: Informational guide/)
+  const previousArticle = await val('#body')
+  await $('#body').fill(previousArticle + '\n\nBring your passport.')
+  await page.getByRole('button', { name: 'Find “passport” in draft' }).click()
+  assert.equal(
+    await $('#body').evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)),
+    'passport',
+  )
+  await $('#body').fill(previousArticle)
+  assert.equal(await page.getByRole('button', { name: 'Find “passport” in draft' }).count(), 0)
   await $('#platform').selectOption('3')
   assert.equal(await val('#body'), fixture.posts[3].body)
   assert.match(await $('#platformFields').innerText(), /Email subtitle/)
@@ -424,6 +490,7 @@ try {
   const articleChoices = await page.locator('#articleType option').allTextContents()
   assert(articleChoices.includes('Listicle'))
   assert(articleChoices.includes('How-to guide'))
+  await $('#polishArticles').uncheck()
   await $('#articleType').selectOption('informational')
   await $('#googleStyle').selectOption('2')
   await click('#writeSelected')
@@ -466,10 +533,7 @@ try {
     buffer: Buffer.from(backupText),
   })
   await $('#library').waitFor()
-  assert.deepEqual(
-    JSON.parse((await stored())['fieldnote.sites.v1']),
-    JSON.parse(savedSites),
-  )
+  assert.deepEqual(JSON.parse((await stored())['fieldnote.sites.v1']), JSON.parse(savedSites))
   await click('#sites button')
   assert(await $('#historyPanel').isVisible())
   assert.equal(await page.locator('#savedWork button').count(), 18)
@@ -535,6 +599,86 @@ try {
   assert.match(await $('#providerDetect').innerText(), /Detected Groq/)
   assert.match(await $('#providerNote').innerText(), /free tier/i)
   await click('#closeAI')
+  // Use a fresh simulated connection with no earlier budgets in this isolated test context.
+  await page.evaluate(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+  })
+  await page.reload()
+  await start('moss.example')
+  await click('#saveSite')
+  await click('#session')
+  await $('#apiSecret').fill('fixture-only')
+  await $('#availableModel').selectOption('gemini-3.8-flash')
+  await click('#sendAI')
+  await page.evaluate((sample) => {
+    window.sample = sample
+    const first = sample.plan.ideas[0]
+    sample.plan.ideas.push(
+      { ...first, title: 'Tools for beginners', query: 'pottery equipment', need: 'Prepare my tools.' },
+      { ...first, title: 'What to wear', query: 'studio clothing', need: 'Choose the right clothes.' },
+    )
+  }, fixture)
+  await page.keyboard.press('Control+Enter')
+  await $('#strategy').waitFor()
+  assert.equal(await page.evaluate(() => window.generationCalls.length), 1)
+  assert.equal(await val('#ideaCount'), '3')
+  assert.equal(await $('#position').innerText(), 'Idea 1 of 3')
+  await $('#jumpIdea').selectOption('2')
+  await $('#ideaTitle').fill('My new title')
+  await click('#older')
+  await click('#newer')
+  assert.equal(await val('#ideaTitle'), 'My new title')
+  const selected = () => page.locator('#targetList label:has(input:checked)').allTextContents()
+  await page.getByRole('button', { name: 'Local SEO', exact: true }).click()
+  assert.deepEqual(await selected(), ['Google Business Profile', 'Directory listing'])
+  await page.getByRole('button', { name: 'Off-page SEO', exact: true }).click()
+  assert.deepEqual(await selected(), ['Diigo', 'Community post', 'Flipboard'])
+  await page.getByRole('button', { name: 'Articles', exact: true }).click()
+  assert.deepEqual(await selected(), ['Blogger', 'Medium'])
+  await mobile()
+  await snap('batch-mobile')
+  await $('#jumpIdea').selectOption('0')
+  await page.getByRole('button', { name: 'Google only' }).click()
+  await click('#quickWrite')
+  await $('#workspace').waitFor()
+  assert.equal(await page.evaluate(() => window.lastTask.platforms.length), 1)
+  await click('#browseIdeas')
+  assert.equal(await $('#position').innerText(), 'Idea 1 of 3')
+  await page.evaluate(() => {
+    window.sample.plan.ideas = [
+      'Glaze colors',
+      'Tile designs',
+      'Kiln temperature',
+      'Brush care',
+      'Paint coverage',
+    ].map((label) => ({
+      ...window.sample.plan.ideas[0],
+      title: label,
+      query: label,
+      need: label,
+      evidence: 'hand painted tiles',
+    }))
+  })
+  await $('#focusTopic').selectOption('1')
+  await $('#ideaCount').selectOption('5')
+  await click('#more')
+  await page.getByText('Idea 4 of 8').waitFor()
+  assert.equal(await page.evaluate(() => window.generationCalls.length), 3)
+  await $('#jumpIdea').selectOption('7')
+  assert.match(await $('#sourceQuote').innerText(), /Glazing/)
+  await page.reload()
+  await click('#sites button')
+  await page.locator('#savedWork button').filter({ hasText: 'Paint coverage' }).click()
+  assert.equal(await $('#position').innerText(), 'Idea 8 of 8')
+  assert.match(await $('#sourceQuote').innerText(), /Glazing/)
+  await $('#jumpIdea').selectOption('2')
+  assert.equal(await val('#ideaTitle'), 'My new title')
+  await click('#reset')
+  await click('.quick-offline')
+  await $('#workspace').waitFor()
+  assert.match(await val('#body'), /clay and firing/)
+  assert.deepEqual(await page.evaluate(() => window.calls), [])
   assert.deepEqual(errors, [])
   console.log('Studio browser checks passed')
 } finally {

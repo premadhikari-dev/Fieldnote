@@ -27,7 +27,7 @@
           >Fieldnote
         </div>
         <span class="tag">SEO content studio</span><button id="reset" hidden>＋ New business</button
-        ><button id="saveCurrent" hidden>☆ Save site</button><button id="session">AI settings</button
+        ><button id="saveCurrent" hidden>☆ Save site</button><button id="studioPro" type="button">Content Studio</button><button id="session">AI settings</button
         ><button id="usageButton" hidden>AI usage</button>
       </div>
     </header>
@@ -35,7 +35,7 @@
       <div id="saveNotice" role="status" hidden></div>
       <section id="home">
         <div class="intro">
-          <div class="eyebrow">Local &amp; off page SEO</div>
+          <div class="eyebrow">Local &amp; off-page SEO</div>
           <h1>Turn a website into<br /><em>content ideas.</em></h1>
           <p>
             Find topics in a business website, then turn them into Google posts, articles and social
@@ -60,7 +60,10 @@
             >
             <div id="progress" role="status"></div>
           </form>
-          <button class="link" id="manual">Enter business details manually →</button>
+          <div class="start-options">
+            <button class="link" id="manual">Enter details manually →</button>
+            <button class="link" id="demo">Try a sample draft offline →</button>
+          </div>
         </div>
         <aside class="art" aria-hidden="true">
           <svg viewBox="0 0 420 382" fill="none">
@@ -208,9 +211,16 @@
             <div id="topics"></div>
             <button id="add" type="button">＋ Add topic</button>
           </details>
-          <div class="actions">
-            <button id="offline">Offline drafts</button
-            ><button type="submit" id="planAI" class="primary">Generate one idea &nbsp; →</button>
+          <div class="actions" id="profileActions">
+            <label id="batchSize">AI ideas per request
+              <select id="ideaCount">
+                <option value="1">1 idea</option>
+                <option value="3" selected>3 ideas</option>
+                <option value="5">5 ideas</option>
+              </select>
+            </label>
+            <button type="submit" id="offline">Offline drafts</button>
+            <button type="submit" id="planAI" class="primary">Generate 3 ideas →</button>
           </div>
         </form>
       </section>
@@ -224,21 +234,37 @@
         </div>
         <p id="summary"></p>
         <p id="gaps"></p>
-        <div class="actions">
-          <small>Customer needs and search intent are estimates. Review them before writing.</small
-          ><label>Next topic<select id="focusTopic"></select></label
+        <small>Customer needs and search intent are estimates. Review them before writing.</small>
+        <div class="actions" id="planActions">
+          <label>Next topic<select id="focusTopic"></select></label
           ><button id="settings" hidden>AI settings</button
           ><button id="more" class="primary">↻ New idea</button>
         </div>
         <div class="single">
           <div class="actions" id="ideaHistory">
-            <button id="older">← Previous</button><small id="position"></small
-            ><button id="newer">Next →</button>
+            <button id="older">← Previous</button>
+            <label><span id="position"></span><select id="jumpIdea" aria-label="Choose an idea"></select></label>
+            <button id="newer">Next →</button>
           </div>
           <article>
             <div id="sourceQuote"></div>
             <form id="ideaForm">
               <label>Working title<textarea id="ideaTitle" required rows="2"></textarea></label>
+              <div class="quick-write">
+                <div class="presets" id="presets" role="group" aria-label="Platform shortcuts"></div>
+                <small id="platformSummary" role="status"></small>
+                <div id="articleOptions" hidden>
+                  <label class="check"><input type="checkbox" id="polishArticles" checked />
+                    <span>Polish articles automatically
+                      <small>Uses one extra AI request only if an article needs work.</small>
+                    </span>
+                  </label>
+                </div>
+                <div class="actions">
+                  <button type="button" id="customize">Choose platforms</button>
+                  <button type="submit" class="primary" id="quickWrite">Write content →</button>
+                </div>
+              </div>
               <label>Customer<input id="customer" required /></label>
               <label>Problem to solve<textarea id="need" required rows="2"></textarea></label>
               <label>Likely search<input id="query" required /></label>
@@ -307,6 +333,7 @@
         <div id="setup">
           <div id="savedConnections" hidden>
             <label>Saved keys and models<select id="savedModel"></select></label>
+            <label class="check"><input type="checkbox" id="activeOnly" />Use only the active model in this tab</label>
             <div class="actions">
               <button type="button" id="addModel">Add key or model</button>
               <button type="button" id="removeModel">Remove connection</button>
@@ -360,7 +387,9 @@
             <h2 id="client"></h2>
           </div>
           <button id="back">Edit business</button><button id="backPlan" hidden>Use this idea on another platform</button
-          ><button id="nextIdea" hidden>↻ New idea</button>
+          ><button id="browseIdeas" hidden>Browse ideas</button>
+          <button id="nextIdea" hidden>↻ New idea</button>
+          <button id="jumpDraft">Jump to draft ↓</button>
         </div>
         <div class="desk">
           <aside class="brief-panel">
@@ -378,7 +407,8 @@
               </div>
               <p id="intentNote" hidden></p>
               <label>Platform<select id="platform"></select></label>
-              <label>Title<textarea id="title" rows="2"></textarea></label>
+              <label>Title<textarea id="title" aria-describedby="titleCount" rows="2"></textarea></label>
+              <small id="titleCount"></small>
               <label>Primary keyword<input id="keyword" /></label>
               <label>Supporting keywords<textarea rows="2" id="secondary"></textarea></label>
               <label>Angle<input id="angle" /></label>
@@ -389,10 +419,19 @@
           <article class="reader">
             <div class="reader-head">
               <div>
-                <span class="reader-kicker">Ready content</span>
+                <span class="reader-kicker">Draft for review</span>
                 <h3 id="readerTitle">Ready content</h3>
               </div>
               <small id="counter"></small>
+            </div>
+            <div id="reviewNotes" hidden>
+              <strong>Before posting</strong>
+              <ul id="reviewItems"></ul>
+            </div>
+            <div class="actions copy-actions">
+              <span id="message" role="status"></span>
+              <button id="copyLink">Copy link</button>
+              <button class="primary" id="copy">Copy content</button>
             </div>
             <div class="body-field">
               <label for="body" id="bodyLabel">Draft</label>
@@ -408,16 +447,19 @@
               <button id="apply" hidden>Use suggestion</button>
             </details>
             <div class="actions buttons">
-              <button id="all" hidden>Save selected drafts</button
-              ><button id="download">Save text</button><button id="brief">Copy brief</button
-              ><button class="primary" id="copy">Copy content</button>
+              <button id="all" hidden>Save selected drafts</button>
+              <button id="download">Save text</button>
+              <button id="brief">Copy brief</button>
             </div>
-            <div id="message" role="status"></div>
           </article>
         </div>
       </section>
     </main>
-    <footer>Ideas and drafts for saved sites stay in this browser.</footer>
+    <footer>
+      <span id="shortcutHint"></span>
+      Ideas and drafts for saved sites stay in this browser.
+    </footer>
+    <dialog id="proStudio" aria-labelledby="proStudioTitle"></dialog>
     <script type="module" src="/src/studio/app.ts"></script>
   </body>
 </html>

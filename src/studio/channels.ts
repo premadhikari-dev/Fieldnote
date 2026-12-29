@@ -22,11 +22,11 @@ export const directions = [
   'Blogger. Write a complete, well-structured article for the chosen article type.',
   'LinkedIn. Offer a professional perspective with a specific observation and its practical implications. Invite a thoughtful response.',
   'Substack. Write a complete newsletter letter that feels personal and useful. Use the title for the subject line. Open with a greeting, give one clear takeaway grounded in the supplied material, and close naturally. Length can vary to fit the idea. No invented personal stories. Supply a subtitle in extra and 2 to 5 tags.',
-  'Describe this business accurately in third person, highlighting the relevant offering, customers and verified service area if known.',
-  'Diigo. Write a concise bookmark description explaining what the linked page helps someone do. Supply 2 to 6 searchable tags.',
-  'Give practical help in a conversational voice. Disclose the business affiliation, invite discussion and avoid sales pitches or impersonating customers.',
+  'Directory listing. Write two or three factual sentences in third person. Start with the exact business name, service and supplied location. Include customer preparation instructions if relevant. Include one concrete detail and any relevant conditions. No we, our, you, sales pitch, environmental benefit or call to action.',
+  'Diigo. Write one sentence describing the linked resource for someone saving it for later. Focus on the documented process, leaving common mistakes to Flipboard. No overview of the company. Supply 2 to 6 searchable tags.',
+  'Community post. Start by disclosing your connection using We at followed by the business name. Explain the specific action in practicalTip. Close with a question about how others handle it. Do not ask if the reader forgot something. No pitch, contact request or invented personal story.',
   'Medium. Write a complete, well-structured independent essay for the chosen article type. Use a different opening, examples and structure from Blogger.',
-  'Flipboard. Write only a short personal editorial caption for a link Flip. Give readers a reason to open the page. Suggest a relevant Magazine name in extra.',
+  'Flipboard. Write one or two short sentences. Lead with a specific overlooked detail or mistake a reader can avoid. Do not repeat the bookmark or start with the business name. Suggest a relevant Magazine name in extra.',
   'SlideShare. Body must be 6 to 8 separate slides, one line per slide separated by newlines. Each line needs a heading and a useful point. No slide numbers. Provide a presentation description in extra, a category in category and 3 to 8 tags.',
   'Tumblr. Write a short conversational text post with short paragraphs, a memorable detail and a closing thought. Supply 3 to 8 discovery tags.',
 ]
@@ -86,10 +86,10 @@ export function articleDirection(index: number, type: string) {
     articleTypeLabel(chosen) +
     '. ' +
     structures[chosen] +
-    ' Write a proper, publishable article rather than notes or a bare summary. Use plain text paragraphs with blank lines between them and short standalone lines for subheadings. Do not use markdown symbols, links, hashtags, emojis, all caps headings or planning notes. Do not print the title again in the body. The article body must be 700 to 1000 words. Do not put unsupported numbers in titles or prose. List numbers at the start of a line are fine for list and step items. ' +
+    ' Write an original, publishable article. Each section should solve a different part of the reader’s problem. Carry a realistic hypothetical example through the piece. Use specifics such as what to compare, a sample correction, a common mix-up and how to resolve it. Avoid fictional customer stories and claims about how the business operates. Use plain text paragraphs with blank lines between them and short standalone lines for subheadings. Do not use markdown symbols, links, hashtags, emojis, all caps headings or planning notes. Do not print the title again in the body. Write 700 to 1000 words in the article body. Aim for 800 words, with five headings and about 145 words per section. Give readers a useful reason to read each paragraph. Vary examples and avoid mechanical transitions. Under each heading show one different check or example. Keep roles clear. Never promise that staff will check, correct, notify or approve anything unless documented. Skip generic reassurance and conclusions that merely repeat the opening. Do not put unsupported numbers in titles or prose. List numbers at the start of a line are fine for list and step items. ' +
     (index === 1
-      ? 'Supply a search description in extra under 150 characters and 3 to 8 comma separated labels in tags.'
-      : 'Supply a subtitle in extra and 1 to 5 Medium topics as tags.')
+      ? 'Blogger should be a searchable practical guide. Supply a search description in extra as a complete sentence of 12 to 18 words under 150 characters. Give a practical answer without starting with Learn or Discover. Supply 3 to 8 comma separated labels in tags.'
+      : 'Medium should read as an independent editorial piece. Open on a specific dilemma. Use a different perspective, headings and examples from Blogger. Supply a subtitle in extra and 1 to 5 Medium topics as tags.')
   )
 }
 export type Metadata = { tags?: string; extra?: string; category?: string }
@@ -126,10 +126,12 @@ export const styleRules = [
   'Answer one natural customer question directly in plain speech. Include a concrete example without claiming that it happened.',
   'Explain a real tradeoff between two possible choices or priorities, who each suits and one useful question to ask.',
 ]
-export function googleDirection(style: number) {
+export function googleDirection(style: number, hasTip = false) {
   return [
     styleRules[style],
-    'Write 600 to 1000 characters including spaces, aiming for about 800. Sound like a knowledgeable person at this business speaking to one local customer. Use familiar words, contractions when natural and one gentle next step. No invented anecdotes, slogans, generic introductions, formulaic questions, hype, keyword stuffing, markdown, hashtags, emojis, em dashes, phone numbers, signatures, watermarks or AI attribution.',
+    'Write 600 to 1000 characters including spaces, aiming for 800. Write about 135 words in four short paragraphs separated by blank lines. Start with ' +
+      (hasTip ? 'practicalTip in plain words' : 'a specific practical tip from the facts') +
+      '. Give one reason, a concrete example and a documented next step. Never replace specific instructions with advice to check everything. Avoid guarantee language. Use the supplied location naturally once when relevant. Sound like a knowledgeable person at this business speaking to one local customer. Use familiar words, contractions when natural and one gentle next step. No invented anecdotes, slogans, generic introductions, formulaic questions, hype, keyword stuffing, markdown, hashtags, emojis, em dashes, phone numbers, signatures, watermarks or AI attribution.',
   ].join(' ')
 }
 export function plainGoogle(text: string) {
@@ -168,6 +170,17 @@ export function fit(text: string, max: number) {
         .trim()
         .replace(/[,.!?]$/, '') + '.'
 }
+// Cutting a search description mid-clause leaves broken copy in the export.
+function articleExtra(value: string, body: string, keyword: string, limit: number) {
+  if (value && value.length <= limit) return value
+  const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' })
+  for (const text of [value, ...body.split(/\n+/).slice(0, 4)]) {
+    const sentences = Array.from(segmenter.segment(text), (s) => s.segment.trim())
+    const usable = sentences.find((s) => s.length >= 35 && s.length <= limit && /[.?!]["'”’]?$/.test(s))
+    if (usable) return usable
+  }
+  return keyword.length <= limit ? keyword : ''
+}
 export function metadata(
   i: number,
   raw: Metadata,
@@ -191,8 +204,9 @@ export function metadata(
       .slice(0, i === 7 || i === 3 ? 5 : i === 5 ? 6 : 8)
       .join(', ')
   if (fields.extra) {
-    const fallback = i === 8 ? topic : i === 1 ? body.split('\n')[0] : context
-    result.extra = fit((raw.extra || fallback).trim(), i === 1 ? 150 : i === 9 ? 1700 : 250)
+    result.extra = isArticleFormat(i)
+      ? articleExtra((raw.extra || '').trim(), body, keyword, i === 1 ? 150 : 250)
+      : fit((raw.extra || (i === 8 ? topic : context)).trim(), i === 9 ? 1700 : 250)
   }
   if (fields.category) result.category = raw.category || 'Education'
   return result

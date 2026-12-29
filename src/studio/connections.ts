@@ -36,6 +36,32 @@ const modelAccessNote = el('modelAccess')
 const providerDetect = el('providerDetect')
 const preset = () => !['api', 'local'].includes(method.value)
 let catalog: ModelOption[] = []
+// Rank models for content generation: free access first, then strong reasoning /
+// large-context families, then lighter or larger variants.
+function contentModelScore(item: ModelOption): number {
+  let score = 0
+  const id = item.id.toLowerCase()
+  if (item.access === 'free') score += 120
+  else if (item.access === 'free-tier') score += 110
+  // Strong reasoning and research-suitable families.
+  if (
+    /(?:2\.5|3\.5|claude-3|claude-4|nemotron|deepseek-r1|deepseek-v3|llama-3\.1|llama-3\.2|llama-4|gpt-4o|gemini-2\.5|flash|pro|max|ultra|large)/i.test(
+      id,
+    )
+  )
+    score += 60
+  // Flash / lite variants are fast and well suited to drafting.
+  if (/(?:flash|lite|fast)/i.test(id)) score += 10
+  // NVIDIA models run through the local relay and suit drafting well.
+  if (item.provider === 'nvidia') score += 25
+  return score
+}
+// Pick the best free or free-tier model for general content generation.
+export function bestContentModel(items: ModelOption[]): string | undefined {
+  const free = items.filter((item) => item.access === 'free' || item.access === 'free-tier')
+  if (!free.length) return undefined
+  return [...free].sort((a, b) => contentModelScore(b) - contentModelScore(a))[0].id
+}
 function providerId(c: Connection) {
   if (c.method === 'local') return 'local'
   if (c.method === 'api') return providerFor(c.endpoint)
@@ -154,6 +180,7 @@ async function refresh() {
     const children: (HTMLOptionElement | HTMLOptGroupElement)[] = [new Option('Choose a model', '')]
     if (current && !found.some((item) => item.id === current))
       children.push(new Option(current + ' (saved, not listed)', current))
+    const recommended = bestContentModel(found)
     const groups: [string, string, ModelAccess[]][] = [
       ['Free', 'Free', ['free']],
       ['Free tier', 'Free tier', ['free-tier']],
@@ -165,15 +192,27 @@ async function refresh() {
       if (!rows.length) continue
       const group = document.createElement('optgroup')
       group.label = label
-      group.append(...rows.map((item) => new Option(item.id + ' - ' + item.accessLabel, item.id)))
+      group.append(
+        ...rows.map((item) => {
+          const recommendedBadge = item.id === recommended ? ' (recommended)' : ''
+          const freeBadge = item.access === 'free' ? ' (free)' : ''
+          return new Option(
+            item.id + freeBadge + ' - ' + item.accessLabel + recommendedBadge,
+            item.id,
+          )
+        }),
+      )
       children.push(group)
     }
     available.replaceChildren(...children)
-    available.value = current || (found.length === 1 ? found[0].id : '')
+    // Automatically select the best free model for content generation when there is
+    // no saved preference to restore.
+    available.value = current || bestContentModel(found) || (found.length === 1 ? found[0].id : '')
     available.disabled = false
     const free = found.filter((item) => item.access === 'free' || item.access === 'free-tier').length
     const paid = found.filter((item) => item.access === 'paid').length
     const unknown = found.length - free - paid
+    const recommendedText = recommended ? ' Recommended for articles: ' + recommended + '.' : ''
     modelStatus.textContent =
       found.length +
       (found.length === 1 ? ' text model found. ' : ' text models found. ') +
@@ -182,7 +221,8 @@ async function refresh() {
       paid +
       ' paid' +
       (unknown ? ', ' + unknown + ' pricing unknown' : '') +
-      '.'
+      '.' +
+      recommendedText
     updateAccessNote()
   } catch (error) {
     if (lookup !== controller) return
