@@ -1,8 +1,15 @@
 # Fieldnote
 
+> [!WARNING]
+> **This project has been discontinued.** Active development has stopped, so do not expect new features, bug fixes or support for now. If I find a workable solution, I will continue working on it here.
+>
+> The code stays available as it is. You can still build and run it, and everything stored in your browser stays there. Website reading and online AI writing depend on outside services, so they may stop working if those services change. Manual entry and offline drafts do not need a network connection.
+
+## What it does for now
+
 **Fieldnote** is a portable, offline-first SEO content studio. It turns a public website or a manually entered business profile into content ideas and platform-specific drafts, then lets you edit and copy them without a backend or automatic publishing.
 
-It runs as one HTML file and keeps saved sites, drafts, AI connections and usage history in the browser.
+It runs as one HTML file and keeps saved sites, drafts, AI connections and usage history in the browser. In its current state it includes:
 
 - **Fast start**: open a fictional draft in one click without a network connection. With AI, request 1, 3 or 5 ideas at once, jump to a title and select a Local SEO, Off-page SEO or Articles preset before writing.
 - **Multi-platform drafting**: Google Business Profile, Blogger, Medium, Substack, LinkedIn, Community post, Directory listing, Flipboard, Diigo, Tumblr and SlideShare.
